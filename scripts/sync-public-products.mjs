@@ -10,6 +10,8 @@ const publicProductFields = [
   'price', 'regular_price', 'sale_price', 'salePrice', 'on_sale', 'quantity',
   'availability', 'cover_image', 'images', 'variants', 'product_url', 'updated_at',
   'artworkStory', 'artistNotes', 'artist', 'collectionId', 'medium', 'material',
+  'frameDimensions', 'frame_dimensions', 'glassDimensions', 'glass_dimensions',
+  'hanging', 'hanging_hardware', 'packaging', 'packaging_details', 'personalization_options',
   'dimensions', 'weight', 'colorPalette', 'style', 'occasion', 'roomType',
   'careInstructions', 'care_instructions', 'leadTime', 'lead_time', 'contents',
   'handmadeVariation', 'handmade_variation', 'dispatchTime', 'dispatch_time',
@@ -26,7 +28,7 @@ const publicVariantFields = [
   'id', 'item_id', 'name', 'title', 'option', 'value', 'sku', 'variant_name',
   'colour_name', 'theme_label', 'colour_hex', 'color_hex', 'photos', 'image_url',
   'imageUrl', 'price', 'price_override', 'selling_price', 'price_source', 'quantity',
-  'stock_qty', 'isAvailable', 'is_active', 'attributes',
+  'stock_qty', 'isAvailable', 'is_active', 'attributes', 'dimensions',
 ];
 
 const pick = (source, fields) => Object.fromEntries(

@@ -29,63 +29,6 @@
     "route_slug": "bamboo-pen-stand--45b09a9c-e8e5-403a-895f-855ce3fe934f"
   },
   {
-    "id": "2b3b2899-cf8f-483c-8533-67946cfa2c46",
-    "name": "Beautifully Handcrafted Jewellary Box",
-    "sku": "ART-MUI4CZZ2",
-    "category_id": "e3e99b43-bdd0-4d16-891b-ab86b399cd17",
-    "category": "Art On Table",
-    "category_slug": "home-decor",
-    "description": "Inspired by the intricate patterns of Indian art, our beautifully handcrafted jewelry box is a testament to the skill and craftsmanship of our artisans. Each piece is carefully crafted with precision and attention to detail, ensuring a unique and exquisite addition to your home. Whether you're looking to store your treasured jewelry or display it proudly, our beautifully handcrafted jewelry box is the perfect choice.",
-    "price": 899,
-    "regular_price": 899,
-    "sale_price": null,
-    "salePrice": null,
-    "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
-    "cover_image": "products/f209803b-3061-49a0-afa0-8dc1a7a94589.png",
-    "images": [
-      "products/f209803b-3061-49a0-afa0-8dc1a7a94589.png",
-      "products/eefccc8f-6ab7-4c3a-acf6-01941988e35a.png",
-      "products/024ae557-a989-4085-8994-a031a6a16d1c.png",
-      "products/4236295d-43d3-4fe2-9f83-dff066ae0bfd.png",
-      "products/b1e15a90-f874-4610-9892-25e632e24304.png"
-    ],
-    "variants": [],
-    "product_url": "https://www.artzysstudio.in/products/ART-MUI4CZZ2",
-    "updated_at": "2026-09-26T08:19:56.998106+00:00",
-    "route_slug": "beautifully-handcrafted-jewellary-box--2b3b2899-cf8f-483c-8533-67946cfa2c46"
-  },
-  {
-    "id": "7e0de461-3b50-48d5-921f-ef76ca296e5c",
-    "name": "Blossom Treasure Jewelry Box",
-    "sku": "ART-MSOFRE5R",
-    "category_id": "6c480cbd-3468-41da-adb5-6b2f572a895b",
-    "category": "Customized Gifts",
-    "category_slug": "customized-gifts",
-    "description": "Inspired by the intricate patterns of Indian art, the Blossom Treasure Jewelry Box is a stunning piece of craftsmanship that will add a touch of sophistication to your living room or bedroom. Each box is hand-painted with vibrant colors and delicate floral designs, making it a unique and thoughtful gift for any occasion.",
-    "price": 499,
-    "regular_price": 499,
-    "sale_price": null,
-    "salePrice": null,
-    "on_sale": false,
-    "quantity": 3,
-    "availability": "in_stock",
-    "cover_image": "products/03884132-9ba9-4e3e-afa3-2948573e14f8.png",
-    "images": [
-      "products/03884132-9ba9-4e3e-afa3-2948573e14f8.png",
-      "products/15e213ba-f921-44ac-9b51-b01e204bcc83.png",
-      "products/b1e7f178-660a-47f3-bfe0-93f14d19d590.png",
-      "products/01a8e015-b628-4904-ac26-70d02c4dee11.png",
-      "products/292eb2a0-57eb-4bed-8d93-b9916e7dfad5.png",
-      "products/d4cfee3b-bc3a-4576-b5fd-3784cce51c45.png"
-    ],
-    "variants": [],
-    "product_url": "https://www.artzysstudio.in/products/ART-MSOFRE5R",
-    "updated_at": "2026-08-11T09:06:16.652438+00:00",
-    "route_slug": "blossom-treasure-jewelry-box--7e0de461-3b50-48d5-921f-ef76ca296e5c"
-  },
-  {
     "id": "2d7c837a-57c5-4877-b8a3-9ec57fcba29f",
     "name": "Decorative Wooden Key Holder Cabinet",
     "sku": "ART-MTLEBQEE",
@@ -98,7 +41,7 @@
     "sale_price": null,
     "salePrice": null,
     "on_sale": false,
-    "quantity": 7,
+    "quantity": 3,
     "availability": "in_stock",
     "cover_image": "products/36d79fe7-16e0-48f1-b701-b2006434f978.png",
     "images": [
@@ -276,6 +219,35 @@
     "route_slug": "decorative-wooden-key-holder-cabinet--2d7c837a-57c5-4877-b8a3-9ec57fcba29f"
   },
   {
+    "id": "c46f9c06-19b0-4901-bbc9-2215fa436509",
+    "name": "Elegant Multi - Purpose Pen Stand",
+    "sku": "ART-MUR0F46P",
+    "category_id": "e3e99b43-bdd0-4d16-891b-ab86b399cd17",
+    "category": "Art On Table",
+    "category_slug": "home-decor",
+    "description": "Add a touch of elegance to your workspace with this multi-purpose pen stand. It keeps your pens and pencils organized and within reach. The stand is a beautiful addition to any table or desk, perfect for home or office use. Its simple design makes it versatile and suitable for various settings.",
+    "price": 299,
+    "regular_price": 299,
+    "sale_price": null,
+    "salePrice": null,
+    "on_sale": false,
+    "quantity": 2,
+    "availability": "in_stock",
+    "cover_image": "products/c87d1d80-8cab-454c-b234-07e914f50647.png",
+    "images": [
+      "products/c87d1d80-8cab-454c-b234-07e914f50647.png",
+      "products/69051b88-73cc-437f-870a-309520565161.png",
+      "products/bea113f8-3df6-4ac7-9c53-d5f9c22384af.png",
+      "products/9310a422-3778-4d8b-9145-e3786dbb5506.png",
+      "products/1ab024e7-d96b-4729-9d51-ac03415d52d6.png",
+      "products/5f73100f-1925-4ae4-84c7-cec719a448e7.png"
+    ],
+    "variants": [],
+    "product_url": "https://www.artzysstudio.in/products/ART-MUR0F46P",
+    "updated_at": "2026-10-02T13:39:32.650022+00:00",
+    "route_slug": "elegant-multi-purpose-pen-stand--c46f9c06-19b0-4901-bbc9-2215fa436509"
+  },
+  {
     "id": "043efb69-0fb5-462a-a8dd-9705b0034a3c",
     "name": "Elephant Wall Hanger",
     "sku": "ART-MU121PW8",
@@ -288,7 +260,7 @@
     "sale_price": null,
     "salePrice": null,
     "on_sale": false,
-    "quantity": 10,
+    "quantity": 8,
     "availability": "in_stock",
     "cover_image": "products/1770c9b3-383d-4480-a306-6a9aecc8db2f.png",
     "images": [
@@ -354,143 +326,6 @@
     "route_slug": "green-round-mirror--891f9dc0-baf6-406e-aac4-66decaff493a"
   },
   {
-    "id": "2145f0ce-116d-48d3-b88c-6c3e97b4f51d",
-    "name": "Hand-painted Keepsake Box",
-    "sku": "ART-MTR35XU3",
-    "category_id": "6c480cbd-3468-41da-adb5-6b2f572a895b",
-    "category": "Customized Gifts",
-    "category_slug": "customized-gifts",
-    "description": "",
-    "price": 499,
-    "regular_price": 499,
-    "sale_price": null,
-    "salePrice": null,
-    "on_sale": false,
-    "quantity": 2,
-    "availability": "in_stock",
-    "cover_image": "products/52daa64c-74c8-4a0e-8daa-7eab97a82e15.png",
-    "images": [
-      "products/52daa64c-74c8-4a0e-8daa-7eab97a82e15.png",
-      "products/f04c2b85-c15b-46dc-b2e1-4877c4edbd72.png",
-      "products/fb56079c-2b38-4abe-a71e-80150f7cab34.png",
-      "products/90ec7803-ea86-4466-8d28-745583f38f3c.png",
-      "products/534cbbbf-43cb-49e0-9177-40313c3359a0.png",
-      "products/730eb6a6-e784-4f64-9755-a43173e03817.png"
-    ],
-    "variants": [],
-    "product_url": "https://www.artzysstudio.in/products/ART-MTR35XU3",
-    "updated_at": "2026-09-07T10:16:41.182668+00:00",
-    "route_slug": "hand-painted-keepsake-box--2145f0ce-116d-48d3-b88c-6c3e97b4f51d"
-  },
-  {
-    "id": "1168e528-36ad-463b-818f-191e86f68166",
-    "name": "Hand-painted Spoon Stand Set of 2",
-    "sku": "BLK-661672",
-    "category_id": "d862af34-0fb3-4dd7-b6cf-73a8712648a5",
-    "category": "Wooden Spoon Stand",
-    "category_slug": "-wooden-spoon-stand",
-    "description": "This hand-painted wooden spoon stand is a unique and functional piece of art that adds a touch of elegance to any kitchen. The set of two stands is perfect for organizing your utensils and keeping your countertops clutter-free. The intricate design and vibrant colors make it a beautiful addition to any home.",
-    "price": 699,
-    "regular_price": 699,
-    "sale_price": null,
-    "salePrice": null,
-    "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
-    "cover_image": "products/originals/ac9c3565-059a-46e3-bf03-a576d654ac55.png",
-    "images": [
-      "products/originals/ac9c3565-059a-46e3-bf03-a576d654ac55.png"
-    ],
-    "variants": [],
-    "product_url": "https://www.artzysstudio.in/products/BLK-661672",
-    "updated_at": "2026-08-04T05:40:43.123+00:00",
-    "route_slug": "hand-painted-spoon-stand-set-of-2--1168e528-36ad-463b-818f-191e86f68166"
-  },
-  {
-    "id": "1f790b3a-401f-44e4-a1d2-506b9b7c2b65",
-    "name": "Hand-painted Treasure Box",
-    "sku": "ART-MTR2QL3D",
-    "category_id": "6c480cbd-3468-41da-adb5-6b2f572a895b",
-    "category": "Customized Gifts",
-    "category_slug": "customized-gifts",
-    "description": null,
-    "price": 499,
-    "regular_price": 499,
-    "sale_price": null,
-    "salePrice": null,
-    "on_sale": false,
-    "quantity": 3,
-    "availability": "in_stock",
-    "cover_image": "products/5c998d9d-74f9-46c5-b526-fb03bed2512a.png",
-    "images": [
-      "products/5c998d9d-74f9-46c5-b526-fb03bed2512a.png",
-      "products/3b1a88c7-bcf3-4094-bb50-f05a7b56103c.png",
-      "products/be669750-b444-470c-ba75-17e205952cb0.png",
-      "products/2ffbc986-16fb-4070-b918-68ffd86054e6.png",
-      "products/a5bdd85f-d29b-44d5-ab14-6706e6dbb444.png"
-    ],
-    "variants": [],
-    "product_url": "https://www.artzysstudio.in/products/ART-MTR2QL3D",
-    "updated_at": "2026-09-07T10:04:45.325248+00:00",
-    "route_slug": "hand-painted-treasure-box--1f790b3a-401f-44e4-a1d2-506b9b7c2b65"
-  },
-  {
-    "id": "a244f970-f640-4503-ba07-da24873a7f75",
-    "name": "Hand-painted Treasure Keepsake Box",
-    "sku": "ART-MSOGVRT8",
-    "category_id": "6c480cbd-3468-41da-adb5-6b2f572a895b",
-    "category": "Customized Gifts",
-    "category_slug": "customized-gifts",
-    "description": "",
-    "price": 499,
-    "regular_price": 499,
-    "sale_price": null,
-    "salePrice": null,
-    "on_sale": false,
-    "quantity": 3,
-    "availability": "in_stock",
-    "cover_image": "products/cee69b63-6cde-48bc-8534-e1c382a291f8.png",
-    "images": [
-      "products/cee69b63-6cde-48bc-8534-e1c382a291f8.png",
-      "products/dc1b19ea-caba-47ab-bf36-bf65afe8aba8.png",
-      "products/13c01d23-3038-4422-81ad-50cb75172ffe.png",
-      "products/895b4d7e-b233-4d11-aeac-a90007441864.png",
-      "products/50428233-f421-40e6-8eab-c853b8d25263.png"
-    ],
-    "variants": [],
-    "product_url": "https://www.artzysstudio.in/products/ART-MSOGVRT8",
-    "updated_at": "2026-08-11T09:37:41.046882+00:00",
-    "route_slug": "hand-painted-treasure-keepsake-box--a244f970-f640-4503-ba07-da24873a7f75"
-  },
-  {
-    "id": "c09c9a38-44cc-45e1-a13a-e300dc36a7ac",
-    "name": "Hand-painted Wooden Blue Colour Clock Design Wall Hanger",
-    "sku": "BLK-AC8A224D8921",
-    "category_id": "90986026-ea4e-4e62-850a-79168065e0ef",
-    "category": "Home Decor",
-    "category_slug": "home_decor",
-    "description": "Hanpainted Wooden Colourful Clock Design Wall Hanger brings distinctive handcrafted character to everyday interiors. The design is presented as an artisanal décor piece with carefully finished details and a warm, expressive appearance. Its versatile styling makes it suitable for an entrance, living space, bedroom, studio or thoughtful gifting. Each handmade piece may carry subtle variations that add to its individual charm. Pair it with complementary natural textures and decorative accents to create an inviting display. Please review the product image and confirm the material, dimensions and care instructions before publishing.",
-    "price": 1799,
-    "regular_price": 1799,
-    "sale_price": null,
-    "salePrice": null,
-    "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
-    "cover_image": "https://media.artzysstudio.in/products/originals/2ef6a4f8-342f-41c0-86e0-40e9ee72ff3c.png",
-    "images": [
-      "https://media.artzysstudio.in/products/originals/2ef6a4f8-342f-41c0-86e0-40e9ee72ff3c.png",
-      "products/b6b083d9-8714-454c-bb60-a7e01f27a007.png",
-      "products/0a824754-b67f-4737-871c-21a5da45d406.png",
-      "products/925febd2-c234-49d5-bee4-6ecae8882282.png",
-      "products/c2226971-d2f9-46c4-bc00-56baac1b54a7.png"
-    ],
-    "variants": [],
-    "product_url": "https://www.artzysstudio.in/products/BLK-AC8A224D8921",
-    "updated_at": "2026-08-08T13:38:02.782+00:00",
-    "route_slug": "hand-painted-wooden-blue-colour-clock-design-wall-hanger--c09c9a38-44cc-45e1-a13a-e300dc36a7ac"
-  },
-  {
     "id": "123f2414-a7c6-4e30-b6be-3eeacdc68f99",
     "name": "Hand-painted Wooden Fish Design Car Rear View Mirror Hanging",
     "sku": "BLK-16DD82EDC254",
@@ -503,8 +338,8 @@
     "sale_price": null,
     "salePrice": null,
     "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
+    "quantity": 0,
+    "availability": "out_of_stock",
     "cover_image": "https://media.artzysstudio.in/bulk_1785306097764_w4zybp.png",
     "images": [
       "https://media.artzysstudio.in/bulk_1785306097764_w4zybp.png"
@@ -527,8 +362,8 @@
     "sale_price": null,
     "salePrice": null,
     "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
+    "quantity": 0,
+    "availability": "out_of_stock",
     "cover_image": "https://media.artzysstudio.in/bulk_1785306089275_ffj73g.png",
     "images": [
       "https://media.artzysstudio.in/bulk_1785306089275_ffj73g.png"
@@ -599,8 +434,8 @@
     "sale_price": null,
     "salePrice": null,
     "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
+    "quantity": 0,
+    "availability": "out_of_stock",
     "cover_image": "https://media.artzysstudio.in/bulk_1785306102381_21qywl.png",
     "images": [
       "https://media.artzysstudio.in/bulk_1785306102381_21qywl.png"
@@ -623,8 +458,8 @@
     "sale_price": null,
     "salePrice": null,
     "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
+    "quantity": 0,
+    "availability": "out_of_stock",
     "cover_image": "https://media.artzysstudio.in/bulk_1785306072684_585r5i.png",
     "images": [
       "https://media.artzysstudio.in/bulk_1785306072684_585r5i.png"
@@ -647,8 +482,8 @@
     "sale_price": null,
     "salePrice": null,
     "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
+    "quantity": 0,
+    "availability": "out_of_stock",
     "cover_image": "https://media.artzysstudio.in/bulk_1785306078630_t5273b.png",
     "images": [
       "https://media.artzysstudio.in/bulk_1785306078630_t5273b.png"
@@ -671,8 +506,8 @@
     "sale_price": null,
     "salePrice": null,
     "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
+    "quantity": 0,
+    "availability": "out_of_stock",
     "cover_image": "https://media.artzysstudio.in/bulk_1785306107504_xc8gg4.png",
     "images": [
       "https://media.artzysstudio.in/bulk_1785306107504_xc8gg4.png"
@@ -695,8 +530,8 @@
     "sale_price": null,
     "salePrice": null,
     "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
+    "quantity": 0,
+    "availability": "out_of_stock",
     "cover_image": "https://media.artzysstudio.in/bulk_1785306093576_rdgzha.png",
     "images": [
       "https://media.artzysstudio.in/bulk_1785306093576_rdgzha.png"
@@ -719,7 +554,7 @@
     "sale_price": null,
     "salePrice": null,
     "on_sale": false,
-    "quantity": 1,
+    "quantity": 14,
     "availability": "in_stock",
     "cover_image": "products/4227ac38-2478-4ade-9ce0-f29dc0c35f25.png",
     "images": [
@@ -753,30 +588,6 @@
     "product_url": "https://www.artzysstudio.in/products/BLK-911A2FE7C598",
     "updated_at": "2026-08-08T13:38:02.782+00:00",
     "route_slug": "hand-painted-wooden-flower-pot--bcd591a3-b5ad-4073-ae0f-4001bc97f517"
-  },
-  {
-    "id": "354b580b-7d52-46d2-86ff-bdcaa993561b",
-    "name": "Hand-painted Wooden Large Size Purple Colour Mirror Frame (10)",
-    "sku": "BLK-5F8CC910DE38",
-    "category_id": "1095e06b-e641-43bc-9f11-cc0578817b1a",
-    "category": "Handpainted Wooden Mirror Frame",
-    "category_slug": "handpainted-wooden-mirror-frame",
-    "description": "",
-    "price": 1999,
-    "regular_price": 1999,
-    "sale_price": null,
-    "salePrice": null,
-    "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
-    "cover_image": "https://cdn.artzysstudio.in/bulk_1784617270864_gstgw2.png",
-    "images": [
-      "https://cdn.artzysstudio.in/bulk_1784617270864_gstgw2.png"
-    ],
-    "variants": [],
-    "product_url": "https://www.artzysstudio.in/products/BLK-5F8CC910DE38",
-    "updated_at": "2026-08-08T13:38:02.782+00:00",
-    "route_slug": "hand-painted-wooden-large-size-purple-colour-mirror-frame-10--354b580b-7d52-46d2-86ff-bdcaa993561b"
   },
   {
     "id": "77edfba6-d412-4e61-83a7-293548d0b8bb",
@@ -1051,8 +862,8 @@
     "sale_price": null,
     "salePrice": null,
     "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
+    "quantity": 0,
+    "availability": "out_of_stock",
     "cover_image": "https://cdn.artzysstudio.in/bulk_1784617295339_8ruwd.png",
     "images": [
       "https://cdn.artzysstudio.in/bulk_1784617295339_8ruwd.png"
@@ -1287,35 +1098,6 @@
     "route_slug": "moroccan-inspired-wooden-mirror-frame--a754b220-66e0-467a-99d2-cdf9dd2765ec"
   },
   {
-    "id": "7da35594-06f5-44bc-b93a-026f46f34988",
-    "name": "Multi - Purpose Hand-painted Box",
-    "sku": "ART-MUI43KDP",
-    "category_id": "e3e99b43-bdd0-4d16-891b-ab86b399cd17",
-    "category": "Art On Table",
-    "category_slug": "home-decor",
-    "description": "Handcrafted by skilled artisans at Artzy's Studio, this multi-purpose box is a stunning piece of Indian art that adds a pop of color and texture to any room. Inspired by traditional Indian designs, this beautiful box is not only a decorative piece but also a functional storage container.",
-    "price": 999,
-    "regular_price": 999,
-    "sale_price": null,
-    "salePrice": null,
-    "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
-    "cover_image": "products/f77c7217-a071-4ef1-8859-c74cb37f9dd1.png",
-    "images": [
-      "products/f77c7217-a071-4ef1-8859-c74cb37f9dd1.png",
-      "products/7d1134f5-af5a-4e18-923d-4158db0ea359.png",
-      "products/7ac502df-ccea-447a-86e9-f3ac4a542389.png",
-      "products/375a1af0-cbb5-4e49-8035-a6bb0fe3318c.png",
-      "products/2840ddc3-e0dc-40af-8020-fb6f8628d846.png",
-      "products/8e8c6c67-47a2-4e33-a0d7-ee69d0d5c700.png"
-    ],
-    "variants": [],
-    "product_url": "https://www.artzysstudio.in/products/ART-MUI43KDP",
-    "updated_at": "2026-09-26T08:12:36.949469+00:00",
-    "route_slug": "multi-purpose-hand-painted-box--7da35594-06f5-44bc-b93a-026f46f34988"
-  },
-  {
     "id": "e512bfd1-2462-4b96-b5fd-2d985e6eba1f",
     "name": "Pink Mughal Frame",
     "sku": "BLK-9C5BE54311BF",
@@ -1544,8 +1326,8 @@
     "sale_price": null,
     "salePrice": null,
     "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
+    "quantity": 0,
+    "availability": "out_of_stock",
     "cover_image": "https://cdn.artzysstudio.in/bulk_1784617341416_qso7t.png",
     "images": [
       "https://cdn.artzysstudio.in/bulk_1784617341416_qso7t.png"
@@ -1554,6 +1336,55 @@
     "product_url": "https://www.artzysstudio.in/products/BLK-BA5A04EBD154",
     "updated_at": "2026-08-08T13:38:02.782+00:00",
     "route_slug": "royal-jharokha-mirror-5--acab4d99-d77d-4711-9529-c09aff4be667"
+  },
+  {
+    "id": "435d28a0-ea04-4f2a-99f2-40489065f0e1",
+    "name": "Sacred Cow Artisanal Wooden Board",
+    "sku": "BLK-535880",
+    "category_id": "b825c6da-86cd-4954-90e1-be7fb1e9354b",
+    "category": "Wall Décor",
+    "category_slug": "wall-decor",
+    "description": "Add a touch of Indian culture to your kitchen with this beautifully hand-painted wooden board. The sacred cow design is a symbol of purity and spirituality, making it a unique addition to any home.",
+    "price": 1999,
+    "regular_price": 1999,
+    "sale_price": null,
+    "salePrice": null,
+    "on_sale": false,
+    "quantity": 1,
+    "availability": "in_stock",
+    "cover_image": "https://media.artzysstudio.in/bulk_1784376555140_3vsbxh.png",
+    "images": [
+      "https://media.artzysstudio.in/bulk_1784376555140_3vsbxh.png",
+      "products/0abdf5de-4c4b-40e7-9242-fddfd67b024f.png"
+    ],
+    "variants": [],
+    "product_url": "https://www.artzysstudio.in/products/BLK-535880",
+    "updated_at": "2026-07-30T13:22:26.202+00:00",
+    "route_slug": "sacred-cow-artisanal-wooden-board--435d28a0-ea04-4f2a-99f2-40489065f0e1"
+  },
+  {
+    "id": "fe1af2df-4fac-40d2-a787-4ab3da7f06ad",
+    "name": "Saraswati Frame - Handpainted Wooden Medium Size",
+    "sku": "BLK-220367",
+    "category_id": "1067d722-28eb-42ec-90f5-722469bb6314",
+    "category": "Sarswati Frame",
+    "category_slug": "sarswati-frame",
+    "description": "A beautiful handpainted wooden frame featuring the Saraswati symbol, perfect for adding a touch of elegance and spirituality to any room. The frame is medium in size, making it a great addition to any home decor. The Saraswati symbol represents the goddess of knowledge, music, and the arts, and is often used in Hinduism and Buddhism to represent creativity and wisdom. This frame is a great way to bring a sense of calm and serenity into your home, and would make a lovely gift for anyone who appreciates the beauty of art and spirituality.",
+    "price": 699,
+    "regular_price": 699,
+    "sale_price": null,
+    "salePrice": null,
+    "on_sale": false,
+    "quantity": 1,
+    "availability": "in_stock",
+    "cover_image": "https://media.artzysstudio.in/bulk_1784366309360_3b9sik.png",
+    "images": [
+      "https://media.artzysstudio.in/bulk_1784366309360_3b9sik.png"
+    ],
+    "variants": [],
+    "product_url": "https://www.artzysstudio.in/products/BLK-220367",
+    "updated_at": "2026-07-30T13:22:26.202+00:00",
+    "route_slug": "saraswati-frame-handpainted-wooden-medium-size--fe1af2df-4fac-40d2-a787-4ab3da7f06ad"
   },
   {
     "id": "1685d600-0d60-49db-ae9a-0b916b32ffa6",
@@ -1578,6 +1409,126 @@
     "product_url": "https://www.artzysstudio.in/products/BLK-2E4A565C6968",
     "updated_at": "2026-08-08T13:38:02.782+00:00",
     "route_slug": "small-royal-jharokha-mirror--1685d600-0d60-49db-ae9a-0b916b32ffa6"
+  },
+  {
+    "id": "435f4118-dbea-4b03-90e6-aa1a940980bc",
+    "name": "Sun Desgin Round Art Plate Set 1",
+    "sku": "BLK-872718",
+    "category_id": "b825c6da-86cd-4954-90e1-be7fb1e9354b",
+    "category": "Wall Décor",
+    "category_slug": "wall-decor",
+    "description": "Add a touch of warmth and creativity to your home decor with this stunning Sun Design Round Art Plate Set. The set features four plates, each with a unique sun design, perfect for displaying in your living room or dining area. Made from high-quality ceramic material, these plates are both durable and beautiful. The sun designs are intricately painted, adding a pop of color and personality to your space. Whether you're looking to add a touch of bohemian flair or simply want to bring some joy into your home, this Sun Design Round Art Plate Set is the perfect choice.",
+    "price": 999,
+    "regular_price": 999,
+    "sale_price": null,
+    "salePrice": null,
+    "on_sale": false,
+    "quantity": 0,
+    "availability": "out_of_stock",
+    "cover_image": "https://media.artzysstudio.in/bulk_1784376551766_xmpwd.png",
+    "images": [
+      "https://media.artzysstudio.in/bulk_1784376551766_xmpwd.png"
+    ],
+    "variants": [],
+    "product_url": "https://www.artzysstudio.in/products/BLK-872718",
+    "updated_at": "2026-07-30T13:22:26.202+00:00",
+    "route_slug": "sun-desgin-round-art-plate-set-1--435f4118-dbea-4b03-90e6-aa1a940980bc"
+  },
+  {
+    "id": "5f6d7073-bda7-4703-b475-75bae09a2e3b",
+    "name": "Tea Coaster Set Of 2",
+    "sku": "BLK-2646",
+    "category_id": "5f71bd8c-04e1-40e0-bba3-17a81c8e5129",
+    "category": "Tea Coaster",
+    "category_slug": "tea-coaster",
+    "description": "Handcrafted wooden coasters with intricate gold designs, perfect for adding a touch of elegance to your tea time. Set of 2 coasters with a unique design on each.",
+    "price": 399,
+    "regular_price": 399,
+    "sale_price": null,
+    "salePrice": null,
+    "on_sale": false,
+    "quantity": 1,
+    "availability": "in_stock",
+    "cover_image": "https://media.artzysstudio.in/bulk_1784370358326_h71qm.png",
+    "images": [
+      "https://media.artzysstudio.in/bulk_1784370358326_h71qm.png"
+    ],
+    "variants": [],
+    "product_url": "https://www.artzysstudio.in/products/BLK-2646",
+    "updated_at": "2026-07-30T13:22:26.202+00:00",
+    "route_slug": "tea-coaster-set-of-2--5f6d7073-bda7-4703-b475-75bae09a2e3b"
+  },
+  {
+    "id": "fa526762-49d7-4a9d-bcb5-e717937a2d09",
+    "name": "Tea Coaster Set Of 6",
+    "sku": "BLK-766440",
+    "category_id": "5f71bd8c-04e1-40e0-bba3-17a81c8e5129",
+    "category": "Tea Coaster",
+    "category_slug": "tea-coaster",
+    "description": "Add a touch of elegance to your tea time with this beautifully crafted set of 6 coasters. Made from high-quality materials, these coasters are both functional and stylish. Perfect for any home or office setting.",
+    "price": 699,
+    "regular_price": 699,
+    "sale_price": null,
+    "salePrice": null,
+    "on_sale": false,
+    "quantity": 0,
+    "availability": "out_of_stock",
+    "cover_image": "https://media.artzysstudio.in/bulk_1784370392773_26ylu6.png",
+    "images": [
+      "https://media.artzysstudio.in/bulk_1784370392773_26ylu6.png"
+    ],
+    "variants": [],
+    "product_url": "https://www.artzysstudio.in/products/BLK-766440",
+    "updated_at": "2026-07-30T13:22:26.202+00:00",
+    "route_slug": "tea-coaster-set-of-6--fa526762-49d7-4a9d-bcb5-e717937a2d09"
+  },
+  {
+    "id": "44804132-68f8-4372-960f-21459e6f261c",
+    "name": "Tea Coaster Set Of 6 (3)",
+    "sku": "BLK-234329",
+    "category_id": "5f71bd8c-04e1-40e0-bba3-17a81c8e5129",
+    "category": "Tea Coaster",
+    "category_slug": "tea-coaster",
+    "description": "Auto-generated description based on image analysis.",
+    "price": 699,
+    "regular_price": 699,
+    "sale_price": null,
+    "salePrice": null,
+    "on_sale": false,
+    "quantity": 0,
+    "availability": "out_of_stock",
+    "cover_image": "https://media.artzysstudio.in/bulk_1784370375563_kra4i.png",
+    "images": [
+      "https://media.artzysstudio.in/bulk_1784370375563_kra4i.png"
+    ],
+    "variants": [],
+    "product_url": "https://www.artzysstudio.in/products/BLK-234329",
+    "updated_at": "2026-07-30T13:22:26.202+00:00",
+    "route_slug": "tea-coaster-set-of-6-3--44804132-68f8-4372-960f-21459e6f261c"
+  },
+  {
+    "id": "9a7b4e2e-a511-4fce-81d7-e0889f853a6d",
+    "name": "Tea Coaster Set Of 6 (4)",
+    "sku": "BLK-349823",
+    "category_id": "5f71bd8c-04e1-40e0-bba3-17a81c8e5129",
+    "category": "Tea Coaster",
+    "category_slug": "tea-coaster",
+    "description": "Auto-generated description based on image analysis.",
+    "price": 699,
+    "regular_price": 699,
+    "sale_price": null,
+    "salePrice": null,
+    "on_sale": false,
+    "quantity": 0,
+    "availability": "out_of_stock",
+    "cover_image": "https://media.artzysstudio.in/bulk_1784370377894_6qj8g.png",
+    "images": [
+      "https://media.artzysstudio.in/bulk_1784370377894_6qj8g.png"
+    ],
+    "variants": [],
+    "product_url": "https://www.artzysstudio.in/products/BLK-349823",
+    "updated_at": "2026-07-30T13:22:26.202+00:00",
+    "route_slug": "tea-coaster-set-of-6-4--9a7b4e2e-a511-4fce-81d7-e0889f853a6d"
   },
   {
     "id": "f785143a-b533-41f5-bb9a-fd8870e093ff",
@@ -1607,6 +1558,30 @@
     "product_url": "https://www.artzysstudio.in/products/ART-MUL6Y4M2",
     "updated_at": "2026-09-28T11:55:41.051863+00:00",
     "route_slug": "traditional-charm-storage-jars--f785143a-b533-41f5-bb9a-fd8870e093ff"
+  },
+  {
+    "id": "a8374a9a-a15f-4a3c-b76f-9133300bea9a",
+    "name": "Wooden Dhup Stand Small Size (1)",
+    "sku": "BLK-928030",
+    "category_id": "51e53348-a6b2-4254-bd1b-6d6cf45df4c2",
+    "category": "Agarbatti & Dhup Stand",
+    "category_slug": "agarbatti-stand",
+    "description": "Auto-generated description based on image analysis.",
+    "price": 299,
+    "regular_price": 299,
+    "sale_price": null,
+    "salePrice": null,
+    "on_sale": false,
+    "quantity": 3,
+    "availability": "in_stock",
+    "cover_image": "https://media.artzysstudio.in/bulk_1784362102395_1g11ae.png",
+    "images": [
+      "https://media.artzysstudio.in/bulk_1784362102395_1g11ae.png"
+    ],
+    "variants": [],
+    "product_url": "https://www.artzysstudio.in/products/BLK-928030",
+    "updated_at": "2026-07-30T13:22:27.389+00:00",
+    "route_slug": "wooden-dhup-stand-small-size-1--a8374a9a-a15f-4a3c-b76f-9133300bea9a"
   },
   {
     "id": "2cf57544-8142-4369-afe4-07bbe60dfb35",
@@ -1657,34 +1632,6 @@
     "route_slug": "wooden-hand-painted-warli-design-round-wall-hager--135501b1-bf22-4177-9366-705465eb91b8"
   },
   {
-    "id": "ef77bb46-3d69-48fb-a314-dabba5cd673f",
-    "name": "Wooden Spoon Stand Set Of 2",
-    "sku": "ART-MTYDFLB1",
-    "category_id": "d862af34-0fb3-4dd7-b6cf-73a8712648a5",
-    "category": "Wooden Spoon Stand",
-    "category_slug": "-wooden-spoon-stand",
-    "description": "Inspired by traditional Indian craftsmanship, our Wooden Spoon Stand Set Of 2 is a beautiful addition to any kitchen. Made from durable wood, these stands are designed to keep your spoons organized and within reach. Perfect for home cooks and foodies, they add a warm and inviting touch to your cooking space.",
-    "price": 699,
-    "regular_price": 699,
-    "sale_price": null,
-    "salePrice": null,
-    "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
-    "cover_image": "products/90e29f9a-0656-4044-9daa-6a4c63bfaafb.png",
-    "images": [
-      "products/90e29f9a-0656-4044-9daa-6a4c63bfaafb.png",
-      "products/9708dc47-b39c-47f6-ba4e-796efc6c425c.png",
-      "products/591eef6f-4a45-43c0-8451-a25cb7821441.png",
-      "products/6c668c31-6213-451d-8e93-6d588fd0df14.png",
-      "products/d41a8a84-2c90-4da5-a7d5-745466af3224.png"
-    ],
-    "variants": [],
-    "product_url": "https://www.artzysstudio.in/products/ART-MTYDFLB1",
-    "updated_at": "2026-09-12T12:38:30.961107+00:00",
-    "route_slug": "wooden-spoon-stand-set-of-2--ef77bb46-3d69-48fb-a314-dabba5cd673f"
-  },
-  {
     "id": "124c2205-da27-449a-8a33-3f95ff1058f2",
     "name": "Wooden Sunglass Stand (2)",
     "sku": "BLK-327814",
@@ -1697,8 +1644,8 @@
     "sale_price": null,
     "salePrice": null,
     "on_sale": false,
-    "quantity": 1,
-    "availability": "in_stock",
+    "quantity": 0,
+    "availability": "out_of_stock",
     "cover_image": "https://media.artzysstudio.in/bulk_1784371741195_gc9w9.png",
     "images": [
       "https://media.artzysstudio.in/bulk_1784371741195_gc9w9.png"
@@ -1707,5 +1654,29 @@
     "product_url": "https://www.artzysstudio.in/products/BLK-327814",
     "updated_at": "2026-07-30T13:22:28.074+00:00",
     "route_slug": "wooden-sunglass-stand-2--124c2205-da27-449a-8a33-3f95ff1058f2"
+  },
+  {
+    "id": "7865a1bf-a340-4a98-9feb-df11941f186d",
+    "name": "Yashoda Krishna madhubani painting",
+    "sku": "ART-MRJ0F5X5",
+    "category_id": "e648058a-8ed3-41fc-8149-7e26adfacf28",
+    "category": "Art Frames",
+    "category_slug": "art-frames",
+    "description": "Handcrafted with love and precision, this stunning madhubani painting is a testament to the skill and artistry of our artisans. Inspired by the rich cultural heritage of India, this painting features Yashoda Krishna, a revered figure in Hindu mythology, in a beautiful and intricate design. The madhubani style, with its bold lines and vibrant colors, is a unique and eye-catching way to add a touch of Indian flair to your home decor. This painting is not just a beautiful piece of art, but also a thoughtful gift for anyone who appreciates the beauty of Indian culture.",
+    "price": 4999,
+    "regular_price": 4999,
+    "sale_price": null,
+    "salePrice": null,
+    "on_sale": false,
+    "quantity": 1,
+    "availability": "in_stock",
+    "cover_image": "products/9c5c8a42-da86-417f-85c6-13a0e3fed54b.png",
+    "images": [
+      "products/9c5c8a42-da86-417f-85c6-13a0e3fed54b.png"
+    ],
+    "variants": [],
+    "product_url": "https://www.artzysstudio.in/products/ART-MRJ0F5X5",
+    "updated_at": "2026-07-30T13:22:27.389+00:00",
+    "route_slug": "yashoda-krishna-madhubani-painting--7865a1bf-a340-4a98-9feb-df11941f186d"
   }
 ]

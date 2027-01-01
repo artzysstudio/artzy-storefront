@@ -75,6 +75,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     description,
     image: product.images,
     sku: product.sku,
+    material: product.material,
+    color: product.colorPalette?.join(' & '),
     brand: { '@type': 'Brand', name: "Artzy's Studio" },
     offers: buildProductOffers(product, canonical),
   };

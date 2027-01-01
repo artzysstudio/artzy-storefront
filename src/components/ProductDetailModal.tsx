@@ -1,9 +1,11 @@
 "use client";
 import Link from 'next/link';
+import { available, unitPrice, priceRange, rupees } from '@/lib/pricing';
+import { useAnalytics } from '@/hooks/useAnalytics';
 import ProductDelivery from './ProductDelivery';
 import { lotusDimensions } from '@/lib/customer-product-copy';
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { Product, ProductVariant } from "@/lib/api";
 import { useCart } from "@/context/CartContext";
@@ -50,7 +52,15 @@ export default function ProductDetailModal({
   const availableVariants = product.variants || [];
   const [activeImage, setActiveImage] = useState(0);
   const [isPlaying, setIsPlaying] = useState(images.length > 1);
-  const [selectedVariant, setSelectedVariant] = useState(0);
+  const [choice, setSelectedVariant] = useState<number | null>(null);
+  const selectedVariant = choice ?? Math.max(0, priceRange(product).index);
+  const [budget, setBudget] = useState<number | null>(null);
+  const { trackProductView, trackAddToCart } = useAnalytics();
+  const viewed = useRef('');
+  useEffect(() => {
+    const limit = Number(new URLSearchParams(window.location.search).get('maxPrice'));
+    if (Number.isFinite(limit) && limit > 0) setBudget(limit);
+  }, []);
   const [added, setAdded] = useState(false);
 
   const selected = availableVariants[selectedVariant];
@@ -64,11 +74,17 @@ export default function ProductDetailModal({
     product.availability === "out_of_stock" ||
     selected?.isAvailable === false ||
     stockQuantity === 0;
-  const displayPrice = selected?.price ?? product.salePrice ?? product.price;
-  const dimensions = product.dimensions || lotusDimensions(product.id, selected?.name);
+  const displayPrice = unitPrice(product, selected);
+  const dimensions = selected?.dimensions || lotusDimensions(product.id, selected?.name) || product.dimensions;
+  const mirror = /wooden mirror frame/i.test(product.category);
+  useEffect(() => {
+    if (!commerceReady || viewed.current === product.id) return;
+    viewed.current = product.id;
+    trackProductView(product.id, product.name, product.category, displayPrice);
+  }, [commerceReady, displayPrice, product, trackProductView]);
   const dispatch = product.dispatchTime || product.leadTime || product.productionLeadTime;
   const enquiry = 'https://wa.me/919158680722?text=' + encodeURIComponent(
-    'Could you confirm the details and dispatch time for ' + product.name + (selected ? ' (' + variantLabel(selected, selectedVariant) + ')' : '') + '? ' + (product.sku || '')
+    (mirror ? 'Could you confirm the outer frame and glass sizes, weight, hanging hardware, packaging and dispatch time for ' : 'Could you confirm dimensions, material, care, packaging and dispatch time for ') + product.name + (selected ? ' (' + variantLabel(selected, selectedVariant) + ')' : '') + '? ' + (product.sku || '')
   );
 
   useEffect(() => {
@@ -96,12 +112,13 @@ export default function ProductDetailModal({
   }, [images.length, isPlaying]);
 
   const addProduct = () => {
-    if (soldOut || !commerceReady) return;
+    if (soldOut || stockReached || !commerceReady) return;
     addToCart(product.id, 1, {
       availableStock: stockQuantity,
       variantId: selectedVariantId,
       variantLabel: selected ? variantLabel(selected, selectedVariant) : undefined,
     });
+    trackAddToCart(product.id, product.name, displayPrice, 1);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1800);
   };
@@ -155,7 +172,7 @@ export default function ProductDetailModal({
             ? <h1 id="product-detail-title"><RichProductName name={product.name} /></h1>
             : <h2 id="product-detail-title"><RichProductName name={product.name} /></h2>}
           {product.sku && <span className="product-detail-sku">SKU {product.sku}</span>}
-          <div className="product-detail-price">₹{displayPrice.toLocaleString("en-IN")}</div>
+          <div className="product-detail-price" aria-live="polite">{rupees(displayPrice)}</div>
 
           <div className={`product-stock ${soldOut ? "out" : ""}`}>
             <span aria-hidden="true"></span>
@@ -184,7 +201,7 @@ export default function ProductDetailModal({
                     type="button"
                     key={variant.id || variant.sku || index}
                     aria-pressed={selectedVariant === index}
-                    disabled={variant.isAvailable === false || variant.quantity === 0}
+                    disabled={!available(variant)}
                     onClick={() => {
                       setSelectedVariant(index);
                       setAdded(false);
@@ -196,8 +213,8 @@ export default function ProductDetailModal({
                     }}
                   >
                     {variant.colorHex && <span className="variant-colour" style={{ backgroundColor: variant.colorHex }} aria-hidden="true" />}
-                    <span>{professionalVariantLabel(variant, index, product.name)}</span>
-                    {typeof variant.quantity === "number" && <small>{variant.quantity > 0 ? `${variant.quantity} available` : "Unavailable"}</small>}
+                    <span>{professionalVariantLabel(variant, index, product.name)} <strong>· {rupees(unitPrice(product, variant))}</strong></span>
+                    {!available(variant) ? <small>Unavailable</small> : typeof variant.quantity === 'number' && <small>{variant.quantity} available</small>}
                   </button>
                 ))}
               </div>
@@ -208,6 +225,10 @@ export default function ProductDetailModal({
             {product.medium && <div><dt>Medium</dt><dd>{product.medium}</dd></div>}
             {product.material && <div><dt>Material</dt><dd>{product.material}</dd></div>}
             {dimensions && <div><dt>Dimensions</dt><dd>{dimensions}</dd></div>}
+            {product.frameDimensions && <div><dt>Outer frame</dt><dd>{product.frameDimensions}</dd></div>}
+            {product.glassDimensions && <div><dt>Mirror glass</dt><dd>{product.glassDimensions}</dd></div>}
+            {product.hanging && <div><dt>Hanging</dt><dd>{product.hanging}</dd></div>}
+            {product.packaging && <div><dt>Packaging</dt><dd>{product.packaging}</dd></div>}
             {product.personalizationOptions?.length ? <div><dt>Personalisation</dt><dd>{product.personalizationOptions.join(', ')}</dd></div> : null}
             {dispatch && <div><dt>Dispatch</dt><dd>{dispatch}</dd></div>}
             {product.weight && <div><dt>Weight</dt><dd>{product.weight}</dd></div>}
@@ -230,20 +251,25 @@ export default function ProductDetailModal({
             </details>
           )}
 
-          {(!dimensions || !product.material || !product.careInstructions || !dispatch) &&
-            <p><a href={enquiry} target="_blank" rel="noreferrer">Ask the studio about size, materials, care or dispatch →</a></p>}
-          {!soldOut && commerceReady && <ProductDelivery key={selectedVariantId || product.id} productId={product.id} variantId={selectedVariantId} />}
+          {(mirror || !dimensions || !product.material || !product.careInstructions || !dispatch) &&
+            <p><a href={enquiry} target="_blank" rel="noreferrer">{mirror ? 'Check frame and glass sizes, fittings or dispatch →' : 'Ask about size, materials, care or dispatch →'}</a></p>}
+          {!soldOut && commerceReady && <ProductDelivery price={displayPrice} key={(selectedVariantId || product.id) + displayPrice} productId={product.id} variantId={selectedVariantId} />}
           <p><Link href="/shipping-policy/">Shipping</Link> · <Link href="/returns-policy/">Returns and damage</Link></p>
           {availabilityStatus && <p className={`product-live-status${commerceReady ? ' ready' : ''}`} role="status">{availabilityStatus}</p>}
+          {budget !== null && displayPrice > budget && <p className="product-live-status" role="status">
+            This option is {rupees(displayPrice - budget)} above your {rupees(budget)} budget.
+          </p>}
           <button className={`product-detail-add${added ? " added" : ""}`} type="button" disabled={!commerceReady || soldOut || stockReached} onClick={addProduct}>
-            {!commerceReady && !soldOut ? "Checking live availability…" : soldOut ? "Currently unavailable" : stockReached ? stockQuantity === 1 ? "Only one available · already in bag" : "All available stock is in your bag" : added ? "Added to bag ✓" : quantityInBag > 0 ? "Add another to bag" : "Add to bag"}
+            {!commerceReady && !soldOut ? "Checking live availability…" : soldOut ? "Currently unavailable" : stockReached ? stockQuantity === 1 ? "Only one available · already in bag" : "All available stock is in your bag" : (added ? 'Added ✓' : quantityInBag > 0 ? 'Add another' : 'Add to bag') + ' · ' + rupees(displayPrice)}
           </button>
           {!soldOut && quantityInBag > 0 && <small className="product-detail-bag-stock" aria-live="polite">{quantityInBag} in your bag{remaining !== null ? ` · ${remaining} more available` : ''}</small>}
         </section>
       </article>
       <style jsx global>{`
         .product-variants>div{display:flex;flex-wrap:wrap;gap:10px}
-        .product-variants button{display:inline-grid!important;grid-template-columns:auto auto;align-items:center;justify-content:start;gap:6px 8px;text-align:left}
+        .product-variants button{display:inline-grid!important;grid-template-columns:auto minmax(0,1fr);max-width:100%;align-items:center;justify-content:start;gap:5px 7px;text-align:left;white-space:normal}
+        .product-variants button span:not(.variant-colour){grid-column:2;line-height:1.35}
+        .product-variants button strong{white-space:nowrap}
         .product-variants button small{grid-column:2;color:#75675f;font-size:.65rem;font-weight:500}
         .product-variants button.active small{color:inherit;opacity:.82}
         .variant-colour{width:15px;height:15px;border:1px solid rgba(52,38,31,.2);border-radius:50%;grid-row:1 / span 2}

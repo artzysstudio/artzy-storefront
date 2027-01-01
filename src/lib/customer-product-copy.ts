@@ -6,6 +6,8 @@ export function customerProductCopy(value: string | undefined): string | undefin
 /** Presentation only. Keep ERP names and route identifiers available separately. */
 export function customerProductName(name: string) {
   return name.trim()
+    .replace(/Jewellary|Jewelry/gi, 'Jewellery')
+    .replace(/Hanpainted/gi, 'Hand-Painted')
     .replace(/^Wooden Hand-painted (Warli|Lotus) design Round wall hager$/i, 'Hand-Painted $1 Round Wall Hanging')
     .replace(/^Hand-painted Wooden Fish Design Car Rear View Mirror Hanging$/i, 'Hand-Painted Wooden Fish Car Charm')
     .replace(/Multi\s*-\s*Purpose/gi, 'Multipurpose')

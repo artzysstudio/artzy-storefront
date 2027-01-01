@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { deliveryPrice } from '@/lib/pricing';
 import { api } from '@/lib/api';
 
-export default function ProductDelivery({ productId, variantId }: { productId: string; variantId?: string }) {
+export default function ProductDelivery({ productId, variantId, price }: { productId: string; variantId?: string; price: number }) {
   const [pin, setPin] = useState('');
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
@@ -21,7 +22,8 @@ export default function ProductDelivery({ productId, variantId }: { productId: s
         return;
       }
       const timing = option.etd || (option.estimatedDays ? option.estimatedDays + ' days' : '');
-      setMessage('Delivery available to ' + pin + (timing ? ' · Estimated delivery ' + timing : '') + '. Final charges and timing are confirmed at checkout.');
+      const fee = deliveryPrice(option.rate, price);
+      setMessage(['Delivery to ' + pin, timing, fee].filter(Boolean).join(' · ') + '. Estimate for one item. Final charges confirmed at checkout.');
     } catch {
       setMessage(fallback);
     } finally {

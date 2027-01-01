@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from 'react';
+import { priceRange } from '@/lib/pricing';
+import { useAnalytics } from '@/hooks/useAnalytics';
 import { useCart } from '@/context/CartContext';
 import { isStorefrontInventoryProduct, Product } from '@/lib/api';
 import Image from 'next/image';
@@ -9,10 +11,13 @@ import { RichProductName } from '@/components/RichProductText';
 import { normaliseStockLimit, remainingStock } from '@/lib/cart-stock';
 import { productPath, storefrontCategoryLabel } from '@/lib/product-routing';
 
-export default function ProductCard({ product, className, onView }: { product: Product, className?: string, onView?: () => void }) {
+export default function ProductCard({ product, className, onView, budget }: { product: Product, budget?: number | null, className?: string, onView?: () => void }) {
   const { addToCart, items } = useCart();
   const [added, setAdded] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
+  const { trackAddToCart } = useAnalytics();
+  const range = priceRange(product);
+  const path = productPath(product) + (budget != null && range.max > budget ? '?maxPrice=' + budget : '');
   const isCorporate = product.collectionId === 'c-corporate-gifts';
   const stockQuantity = normaliseStockLimit(product.quantity);
   const quantityInBag = items.find((item) => item.productId === product.id && !item.variantId)?.quantity || 0;
@@ -29,6 +34,7 @@ export default function ProductCard({ product, className, onView }: { product: P
     }
 
     addToCart(product.id, 1, { availableStock: stockQuantity });
+    trackAddToCart(product.id, product.name, range.min, 1);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1800);
   };
@@ -59,7 +65,7 @@ export default function ProductCard({ product, className, onView }: { product: P
           {productImage}
         </button>
       ) : (
-        <Link href={productPath(product)} className="product-image-wrapper" aria-label={`View ${product.name}`}>
+        <Link href={path} className="product-image-wrapper" aria-label={`View ${product.name}`}>
           {productImage}
         </Link>
       )}
@@ -68,13 +74,13 @@ export default function ProductCard({ product, className, onView }: { product: P
         <span className="product-category">{storefrontCategoryLabel(product.category, product.name)}</span>
         {onView ? <button type="button" className="product-name-link product-name-trigger" onClick={onView}>
           <h3 className="product-name"><RichProductName name={product.name} /></h3>
-        </button> : <Link href={productPath(product)} className="product-name-link"><h3 className="product-name"><RichProductName name={product.name} /></h3></Link>}
-        <span className="product-price">₹{product.price.toLocaleString('en-IN')}</span>
+        </button> : <Link href={path} className="product-name-link"><h3 className="product-name"><RichProductName name={product.name} /></h3></Link>}
+        <span className="product-price">{range.label}</span>
       </div>
 
       <div className="product-card-actions">
         {chooseOptions ? (
-          <Link className="quick-add-button choose-options" href={productPath(product)}>Choose options</Link>
+          <Link className="quick-add-button choose-options" href={path}>Choose options</Link>
         ) : <button
           className={`quick-add-button${added ? ' added' : ''}`}
           disabled={product.isSoldOut || stockReached}

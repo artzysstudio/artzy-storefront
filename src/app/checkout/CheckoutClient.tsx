@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { available, unitPrice, rupees } from '@/lib/pricing';
+import { useAnalytics } from '@/hooks/useAnalytics';
 import { useCart } from '@/context/CartContext';
 import { api, Product, ShippingOption } from '@/lib/api';
 import { useRouter } from 'next/navigation';
@@ -62,6 +64,8 @@ export default function CheckoutClient({ initialProducts }: { initialProducts: P
   const { items, giftBundles, setCartQuantity, removeFromCart, removeGiftBundle, clearCart } = useCart();
   const { isAuthenticated, user } = useCustomer();
   const router = useRouter();
+  const { trackEvent } = useAnalytics();
+  const started = React.useRef(false);
   
   const [step, setStep] = useState<CheckoutStep>('address');
   const [cartProducts, setCartProducts] = useState<CartProduct[]>([]);
@@ -114,7 +118,8 @@ export default function CheckoutClient({ initialProducts }: { initialProducts: P
           const variant = item.variantId
             ? product.variants?.find((candidate, index) => String(candidate.id || candidate.sku || index) === item.variantId)
             : undefined;
-          const stockQuantity = normaliseStockLimit(variant?.quantity ?? product.quantity);
+          const invalidOption = (item.variantId && !variant) || (product.variants?.length && !variant) || (variant && !available(variant));
+          const stockQuantity = invalidOption ? 0 : normaliseStockLimit(variant?.quantity ?? product.quantity);
           const safeQuantity = clampCartQuantity(item.quantity, stockQuantity);
           if (safeQuantity === 0) {
             removeFromCart(item.productId, item.variantId);
@@ -129,16 +134,17 @@ export default function CheckoutClient({ initialProducts }: { initialProducts: P
             });
             if (safeQuantity !== item.quantity) stockChanges.push(`${product.name} was adjusted to ${safeQuantity}, matching current studio availability.`);
           }
-          const effectivePrice = product.salePrice && product.salePrice > 0 ? product.salePrice : product.price;
+          const effectivePrice = unitPrice(product, variant);
           loadedProducts.push({
             ...product,
-            price: variant?.price ?? effectivePrice,
+            price: effectivePrice,
+            images: variant?.imageUrl ? [variant.imageUrl, ...product.images] : product.images,
             cartQuantity: safeQuantity,
             stockQuantity,
             cartVariantId: item.variantId,
             cartVariantLabel: item.variantLabel,
           });
-          total += (variant?.price ?? effectivePrice) * safeQuantity;
+          total += effectivePrice * safeQuantity;
         }
       }
       if (cancelled) return;
@@ -290,6 +296,10 @@ export default function CheckoutClient({ initialProducts }: { initialProducts: P
               razorpay_signature: response.razorpay_signature
             });
             if (verify.success) {
+              trackEvent({ eventName: 'purchase', properties: { ecommerce: {
+                currency: paymentOrder.currency, transaction_id: verify.erpOrderId, value: Number(paymentOrder.amount) / 100,
+                shipping: shippingRate.rate, items: eventItems,
+              } } });
               razorpayFinished = true;
               clearCart();
               router.push(`/checkout/success?orderId=${verify.erpOrderId}&guest=${!isAuthenticated}`);
@@ -336,6 +346,13 @@ export default function CheckoutClient({ initialProducts }: { initialProducts: P
       setIsProcessing(false);
     }
   };
+
+  const eventItems = cartProducts.map(p => ({ item_id: p.id, item_name: p.name, item_variant: p.cartVariantLabel, price: p.price, quantity: p.cartQuantity }));
+  useEffect(() => {
+    if (started.current || isLoading || !eventItems.length) return;
+    started.current = true;
+    trackEvent({ eventName: 'begin_checkout', properties: { ecommerce: { currency: 'INR', value: subtotal, items: eventItems } } });
+  }, [eventItems, isLoading, subtotal, trackEvent]);
 
   if (isLoading) return <div style={{ textAlign: 'center' }}>Loading Secure Checkout...</div>;
   if (items.length === 0) {
@@ -495,7 +512,7 @@ export default function CheckoutClient({ initialProducts }: { initialProducts: P
             <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
               <button className="btn" style={{ background: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--border-color)' }} onClick={() => setStep('shipping')} disabled={isProcessing}>Back</button>
               <button className="btn" onClick={handleInitiatePayment} disabled={isProcessing} style={{ flex: 1 }}>
-                {isProcessing ? 'Processing...' : 'Pay Now'}
+                {isProcessing ? 'Processing...' : 'Review payment · ' + rupees(finalTotal)}
               </button>
             </div>
           </div>
@@ -563,7 +580,7 @@ export default function CheckoutClient({ initialProducts }: { initialProducts: P
           {configuredGiftExtras > 0 && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Configured gift packaging</span><span>₹{configuredGiftExtras.toLocaleString('en-IN')}</span></div>}
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <span>Shipping</span>
-            <span>{shippingRate ? (shippingRate.rate === 0 ? 'FREE' : `₹${shippingRate.rate}`) : 'Calculated at next step'}</span>
+            <span>{shippingRate ? (shippingRate.rate === 0 ? 'FREE' : `₹${shippingRate.rate}`) : 'After address and gifting'}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', fontSize: '.82rem', color: 'var(--text-muted)' }}>
             <span>Tax</span>

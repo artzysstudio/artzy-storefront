@@ -1,12 +1,19 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
+import { useAnalytics } from '@/hooks/useAnalytics';
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import CreativeConceptBuilder from "@/components/CreativeConceptBuilder";
 
 export default function ContactPage() {
   const [sent, setSent] = useState(false);
+  const { trackEvent } = useAnalytics();
+  const [interest, setInterest] = useState('Personalised gift');
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (['original-art', 'custom-artwork'].includes(params.get('interest') || '') || params.get('type') === 'original-art-notify') setInterest('Original artwork');
+  }, []);
 
   function sendEnquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -22,6 +29,7 @@ export default function ContactPage() {
       "Message: " + form.get("message")
     ].join("\n");
 
+    trackEvent({ eventName: 'whatsapp_click', properties: { page: '/contact/', source: 'enquiry_form' } });
     setSent(true);
     window.open("https://wa.me/919158680722?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
   }
@@ -66,7 +74,7 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="contact-form-panel">
+          <div className="contact-form-panel" id="enquiry" style={{scrollMarginTop: 110}}>
             <span className="contact-kicker">START A CONVERSATION</span>
             <h2>What can we create for you?</h2>
             <form className="contact-form" onSubmit={sendEnquiry}>
@@ -76,7 +84,7 @@ export default function ContactPage() {
               </div>
               <label>EMAIL ADDRESS<input name="email" type="email" autoComplete="email" required placeholder="you@example.com" /></label>
               <div className="contact-form-row">
-                <label>I’M INTERESTED IN<select name="interest" defaultValue="Personalised gift"><option>Original artwork</option><option>Hand-painted product</option><option>Digital canvas print</option><option>Caricature gift</option><option>Personalised gift</option><option>Corporate gifting</option><option>Custom commission</option></select></label>
+                <label>I’M INTERESTED IN<select name="interest" value={interest} onChange={event => setInterest(event.target.value)}><option>Original artwork</option><option>Hand-painted product</option><option>Digital canvas print</option><option>Caricature gift</option><option>Personalised gift</option><option>Corporate gifting</option><option>Custom commission</option></select></label>
                 <label>APPROX. BUDGET<select name="budget" defaultValue="Let’s discuss"><option>Under ₹2,500</option><option>₹2,500 – ₹5,000</option><option>₹5,000 – ₹15,000</option><option>₹15,000+</option><option>Let’s discuss</option></select></label>
               </div>
               <label>TELL US YOUR IDEA<textarea name="message" required rows={5} placeholder="Occasion, quantity, size, colours, timeline or anything that will help us understand your idea..." /></label>

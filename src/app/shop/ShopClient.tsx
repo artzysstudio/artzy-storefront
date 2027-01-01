@@ -7,6 +7,7 @@ import { useLiveCatalogue } from '@/hooks/useLiveCatalogue';
 import { catalogueCategory, categorySlug, matchesCategory, resolveCategory } from '@/lib/catalogue-categories';
 import { useSearchParams } from 'next/navigation';
 import { useModalFocus } from '@/hooks/useModalFocus';
+import { priceRange } from '@/lib/pricing';
 import ProductCard from '@/components/ProductCard';
 import Link from 'next/link';
 import { productPath, storefrontCategoryLabel } from '@/lib/product-routing';
@@ -60,7 +61,7 @@ function ShopContent({
     [products],
   );
   const highestPrice = useMemo(
-    () => Math.max(0, ...products.map((product) => product.price)),
+    () => Math.max(0, ...products.map((product) => priceRange(product).max)),
     [products],
   );
   const [priceLimit, setMaxPrice] = useState<number | null>(null);
@@ -122,11 +123,11 @@ function ShopContent({
       if (selectedOccasion && (!product.occasion || !product.occasion.some(value => slugify(value) === slugify(selectedOccasion)))) return false;
       if (selectedRoom && (!product.roomType || !product.roomType.some(value => slugify(value) === slugify(selectedRoom)))) return false;
       if (readyToShipOnly && product.availability !== 'in_stock') return false;
-      return product.price <= maxPrice;
+      return priceRange(product).min <= maxPrice;
     });
 
-    if (sortBy === 'price-low') return [...filtered].sort((a, b) => a.price - b.price);
-    if (sortBy === 'price-high') return [...filtered].sort((a, b) => b.price - a.price);
+    if (sortBy === 'price-low') return [...filtered].sort((a, b) => priceRange(a).min - priceRange(b).min);
+    if (sortBy === 'price-high') return [...filtered].sort((a, b) => priceRange(b).min - priceRange(a).min);
     if (sortBy === 'newest') return [...filtered].sort((a, b) => Date.parse(b.erpUpdatedAt || '') - Date.parse(a.erpUpdatedAt || ''));
     if (sortBy === 'availability') return [...filtered].sort((a, b) => Number(b.availability === 'in_stock') - Number(a.availability === 'in_stock'));
     if (sortBy === 'name') return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
@@ -258,12 +259,12 @@ function ShopContent({
 
   return (
     <div className={`shop-shell container${products.length === 0 ? ' shop-shell--empty' : ''}`}>
-      {status === 'ready' && products.length === 0 && emptyExperience === 'original-art' ? <section className="original-art-empty" aria-labelledby="original-art-empty-title">
-        <span>Original work is released thoughtfully</span>
-        <h2 id="original-art-empty-title">No original pieces are listed for sale today.</h2>
-        <p>Deepti&apos;s available originals will appear here only after the studio publishes their verified details. You can still begin a commission or explore her recent work.</p>
+      {status === 'ready' && products.length === 0 && emptyExperience === 'original-art' ? <section id="shop-products" className="original-art-empty" aria-labelledby="original-art-empty-title">
+        <span>From the studio</span>
+        <h2 id="original-art-empty-title">Let’s make a piece for your space.</h2>
+        <p>There are no pieces available today. Explore Deepti’s recent work or tell us about a subject, colour or memory you’d like to bring to life.</p>
         <div>
-          <Link className="btn btn-solid" href="/personalised/#custom-artwork">Commission an original</Link>
+          <Link className="btn btn-solid" href="/contact/?interest=original-art#enquiry">Commission an original</Link>
           <a className="btn" href="https://www.instagram.com/artzysstudio/" target="_blank" rel="noreferrer">View past work</a>
           <Link className="btn" href="/contact/?type=original-art-notify">Tell me about new originals</Link>
         </div>
@@ -329,7 +330,7 @@ function ShopContent({
           {status === 'loading' && !products.length ? <p role="status">Loading the studio collection…</p> : status === 'error' && !products.length ? <div className="empty-results"><h2>We couldn’t load the collection</h2><p>Please try again to check current availability.</p><button className="btn" onClick={retry}>Try again</button></div> : filteredProducts.length > 0 ? (
             <>
               <div className="product-grid">
-                {visibleProducts.map((product) => <ProductCard key={product.id} product={product} />)}
+                {visibleProducts.map((product) => <ProductCard key={product.id} product={product} budget={priceLimit} />)}
               </div>
               {remainingProducts > 0 && (
                 <div className="shop-load-more">

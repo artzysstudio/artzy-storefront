@@ -1,3 +1,4 @@
+import { unitPrice } from '@/lib/pricing';
 import { isStorefrontInventoryProduct, type Product } from '@/lib/api';
 import type {
   GiftCandidateProduct,
@@ -57,32 +58,44 @@ export function parseGiftIntent(text: string, current: GiftIntent): GiftIntent {
   return { ...current, occasion, recipient, quantity, budget, budgetMode, styles, personalisation, naturalLanguage: text };
 }
 
+// Match the product title first. A rear-view mirror charm is not a wall mirror.
+const ideas = [
+  [/car charm/, 'birthday friendship return-gift', 'friend colleague', 'A little colour for everyday drives.'],
+  [/key holder/, 'housewarming', 'family parents', 'Give everyone a place to leave their keys by the door.'],
+  [/coaster|storage jar|spoon stand|tray/, 'housewarming thank-you corporate', 'family colleague client parents', 'Useful for serving guests and settling into a new home.'],
+  [/pen stand|desk/, 'birthday corporate employee client teacher farewell', 'friend colleague employee client teacher', 'A hand-finished accent for a desk they use every day.'],
+  [/mirror|jharokha|mughal frame/, 'wedding anniversary', 'couple parents', 'A decorative focal point for a shared room.'],
+  [/lotus|elephant|wall hang/, 'festival wedding housewarming', 'family couple', 'A welcoming detail for an entrance or a favourite corner.'],
+  [/dhup|dhoop|agarbatti|diwali|saraswati/, 'festival return-gift thank-you', 'family parents', 'A small accent for a festive display or prayer space.'],
+  [/painting|artwork|artisanal/, 'wedding anniversary festival', 'couple parents', 'A piece to display together and remember the occasion.'],
+  [/flower pot|keepsake|box/, 'birthday friendship thank-you', 'friend her him', 'A colourful detail to make a favourite corner feel personal.'],
+] as const;
+
+const ideaFor = (product: Product) => ideas.find(([pattern]) => pattern.test(normalise(product.name)));
+const tags = (list?: string[]) => (list ?? []).map(value => normalise(value).replace(/ /g, '-'));
+
 function derivedTags(product: Product): Pick<GiftCandidateProduct, 'occasionTags' | 'recipientTags' | 'styleTags'> {
-  const source = normalise(`${product.name} ${product.category} ${product.sourceCategory || ''} ${(product.style || []).join(' ')}`);
-  const occasionTags = ['birthday', 'anniversary', 'wedding', 'housewarming', 'thank-you', 'farewell', 'friendship'];
-  if (includesAny(source, ['candle', 'diwali', 'agarbatti', 'dhup', 'saraswati', 'festive'])) occasionTags.push('festival', 'corporate', 'employee', 'client');
-  if (includesAny(source, ['coaster', 'spoon', 'stand', 'holder', 'table'])) occasionTags.push('corporate', 'employee', 'client', 'return-gift');
-  if (includesAny(source, ['wall', 'frame', 'mirror', 'artwork', 'painting'])) occasionTags.push('wedding', 'housewarming', 'anniversary');
-
-  const recipientTags = ['her', 'him', 'couple', 'parents', 'friend', 'colleague', 'family'];
-  if (includesAny(source, ['colour', 'cute', 'fish', 'animal'])) recipientTags.push('child');
-  if (includesAny(source, ['corporate', 'coaster', 'pen stand', 'table'])) recipientTags.push('employee', 'client', 'teacher');
-
-  const styleTags = ['handmade', 'artistic'];
-  if (includesAny(source, ['handpainted', 'hand painted', 'colour', 'color'])) styleTags.push('colourful');
-  if (includesAny(source, ['madhubani', 'warli', 'rajasthani', 'saraswati', 'traditional'])) styleTags.push('traditional');
-  if (includesAny(source, ['mirror', 'frame', 'decorative', 'wall'])) styleTags.push('decorative', 'elegant');
-  if (includesAny(source, ['stand', 'holder', 'coaster', 'spoon', 'table', 'utility'])) styleTags.push('functional');
-  return { occasionTags: unique(occasionTags), recipientTags: unique(recipientTags), styleTags: unique(styleTags) };
+  const idea = ideaFor(product);
+  const source = normalise(product.name + ' ' + product.category);
+  const styleTags = ['handmade', 'artistic', ...tags(product.style), ...tags(product.giftStyles)];
+  if (/hand ?painted|colour|color|flower pot|charm/.test(source)) styleTags.push('colourful');
+  if (/madhubani|warli|rajasthani|saraswati|traditional/.test(source)) styleTags.push('traditional');
+  if (/mirror|frame|decorative|wall/.test(source) && !source.includes('car charm')) styleTags.push('decorative', 'elegant');
+  if (/stand|holder|coaster|spoon|storage|utility/.test(source)) styleTags.push('functional');
+  return {
+    occasionTags: unique([...tags(product.giftOccasions), ...tags(product.occasion), ...(idea?.[1].split(' ') ?? [])]),
+    recipientTags: unique([...tags(product.giftRecipients), ...(idea?.[2].split(' ') ?? [])]),
+    styleTags: unique(styleTags),
+  };
 }
 
 export function toGiftCandidate(product: Product, requiredQuantity = 1): GiftCandidateProduct | null {
-  if (!isStorefrontInventoryProduct(product)) return null;
+  if (!isStorefrontInventoryProduct(product) || product.giftEligible === false) return null;
   const variants = (product.variants || []).map((variant, index) => ({ ...variant, key: String(variant.id || variant.sku || index) }));
   const selected = variants.filter(variant => variant.isAvailable !== false && Number(variant.quantity ?? product.quantity) >= requiredQuantity)
-    .sort((a, b) => Number(a.price ?? product.salePrice ?? product.price) - Number(b.price ?? product.salePrice ?? product.price))[0];
+    .sort((a, b) => unitPrice(product, a) - unitPrice(product, b))[0];
   if (variants.length && !selected) return null;
-  if (selected) product = { ...product, price: selected.price ?? product.salePrice ?? product.price, salePrice: null, quantity: selected.quantity ?? product.quantity, images: selected.imageUrl ? [selected.imageUrl, ...product.images] : product.images };
+  if (selected) product = { ...product, price: unitPrice(product, selected), salePrice: null, quantity: selected.quantity ?? product.quantity, images: selected.imageUrl ? [selected.imageUrl, ...product.images] : product.images };
   const explicitLead = Number.parseInt(product.leadTime || '', 10);
   return {
     product,
@@ -97,14 +110,17 @@ export function toGiftCandidate(product: Product, requiredQuantity = 1): GiftCan
 
 const perGiftBudget = (intent: GiftIntent) => intent.budgetMode === 'per-gift' ? intent.budget : Math.floor(intent.budget / Math.max(1, intent.quantity));
 const totalBudget = (intent: GiftIntent) => intent.budgetMode === 'per-gift' ? intent.budget * intent.quantity : intent.budget;
-const priceOf = (candidate: GiftCandidateProduct) => candidate.product.salePrice && candidate.product.salePrice > 0 ? candidate.product.salePrice : candidate.product.price;
+const priceOf = (candidate: GiftCandidateProduct) => unitPrice(candidate.product);
 
 function relevance(candidate: GiftCandidateProduct, intent: GiftIntent): number {
   let score = 10;
   if (intent.occasion && candidate.occasionTags.includes(intent.occasion)) score += 24;
   if (intent.recipient && candidate.recipientTags.includes(intent.recipient)) score += 16;
   score += intent.styles.filter((style) => candidate.styleTags.includes(style)).length * 10;
-  score += Math.min(8, Number(candidate.product.quantity || 0));
+  if (tags(candidate.product.giftOccasions).includes(intent.occasion)) score += 20;
+  if (tags(candidate.product.giftRecipients).includes(intent.recipient)) score += 12;
+  if (intent.occasion === 'wedding' && candidate.product.name.toLowerCase().includes('mirror')) score += 14;
+  if (intent.occasion === 'housewarming' && /key holder|coaster/i.test(candidate.product.name)) score += 16;
   return score;
 }
 
@@ -133,12 +149,8 @@ function buildRecommendation(
   const total = products + packagingTotal + personalisation;
   const budget = totalBudget(intent);
   const labels: Record<GiftRecommendationKind, string> = { 'best-match': 'Best Match', 'best-value': 'Best Value', 'something-special': 'Something Special' };
-  const matchedStyles = unique(items.flatMap((item) => item.styleTags).filter((tag) => intent.styles.includes(tag)));
-  const reason = kind === 'best-value'
-    ? `Uses the budget carefully with ${items.length === 1 ? 'one useful studio piece' : `${items.length} complementary studio pieces`}.`
-    : kind === 'something-special'
-      ? `A more artistic ${items.length > 1 ? 'combination' : 'choice'} from the current studio catalogue.`
-      : `Strong fit for ${[intent.occasion, intent.recipient, ...matchedStyles].filter(Boolean).join(', ') || 'your gifting brief'}.`;
+  const uses = unique(items.map(item => ideaFor(item.product)?.[3]).filter((text): text is NonNullable<typeof text> => !!text));
+  const reason = uses.join(' ') || 'Selected for your budget and the quantity you need.';
   return {
     id: `${kind}-${items.map((item) => item.product.id).join('-')}`,
     kind,
@@ -165,6 +177,8 @@ export function recommendGifts(products: Product[], intent: GiftIntent, packagin
 
   const feasible = candidates.filter((candidate) => {
     if (Number(candidate.product.quantity || 0) < intent.quantity) { excluded.quantity += 1; return false; }
+    if (['corporate', 'employee', 'client'].includes(intent.occasion) &&
+        !candidate.occasionTags.includes(intent.occasion) && !candidate.product.bulkGiftEligible) return false;
     if (needsPersonalisation && !candidate.personalisationOptions.includes(intent.personalisation)) { excluded.personalisation += 1; return false; }
     if (!deliveryEligible(candidate, intent, packaging)) { excluded.delivery += 1; return false; }
     if (priceOf(candidate) + packaging.unitPrice > budgetEach) { excluded.budget += 1; return false; }
@@ -172,7 +186,8 @@ export function recommendGifts(products: Product[], intent: GiftIntent, packagin
   }).sort((a, b) => relevance(b, intent) - relevance(a, intent) || priceOf(a) - priceOf(b));
 
   // Variants and repeated ERP titles should not crowd out other kinds of gifts.
-  const family = (item: GiftCandidateProduct) => normalise(item.product.name.replace(/\s*(?:– Design \d+|\(\d+\))$/i, ''));
+  const family = (item: GiftCandidateProduct) => /fish car charm/i.test(item.product.name) ? 'fish car charm'
+    : normalise(item.product.name.replace(/ · (Blue|Green)$/, '').replace(/\s*(?:– Design \d+|\(\d+\))$/i, ''));
   const families = new Set<string>();
   const pool = feasible.filter(item => {
     const key = family(item);
@@ -199,15 +214,20 @@ export function recommendGifts(products: Product[], intent: GiftIntent, packagin
   for (const combo of combos) {
     const { items } = combo;
     const paired = items.some(a => items.some(b => a !== b && a.product.recommendedPairings?.includes(b.product.id)));
-    const cohesive = items.length > 1 && items.every(item => item.product.category === items[0].product.category);
-    combo.score = combo.score / items.length + (paired ? 15 : cohesive ? 8 : 0);
+    const complementary = items.length > 1 && items.every(item => item.occasionTags.includes(intent.occasion))
+      && new Set(items.map(item => ideaFor(item.product))).size === items.length;
+    combo.score = combo.score / items.length + (paired ? 15 : complementary ? 9 : items.length > 1 ? -8 : 0);
   }
   const byMatch = [...combos].sort((a, b) => b.score - a.score || a.unitTotal - b.unitTotal);
   const best = byMatch[0];
   const overlaps = (combo: typeof combos[number], other?: typeof combo) =>
     combo.items.some(item => other?.items.includes(item));
-  const byValue = [...combos].sort((a, b) => a.unitTotal - b.unitTotal || b.score - a.score);
-  const value = byValue.find(combo => !overlaps(combo, best)) || byValue.find(combo => combo !== best);
+  const byValue = [...combos].sort((a, b) => {
+    const fits = (combo: typeof a) => combo.items.every(item => item.occasionTags.includes(intent.occasion));
+    return Number(fits(b)) - Number(fits(a)) || a.unitTotal - b.unitTotal || b.score - a.score;
+  });
+  const value = byValue.find(combo => !overlaps(combo, best) && combo.items.every(item => item.occasionTags.includes(intent.occasion)))
+    || byValue.find(combo => !overlaps(combo, best)) || byValue.find(combo => combo !== best);
   const alternatives = byMatch.filter(combo => combo !== best && combo !== value);
   const special = alternatives.find(combo => !overlaps(combo, best) && !overlaps(combo, value)) || alternatives[0];
   const chosen: Array<[GiftRecommendationKind, typeof combos[number] | undefined]> = [
@@ -222,7 +242,7 @@ export function recommendGifts(products: Product[], intent: GiftIntent, packagin
     return [buildRecommendation(kind, combo.items, intent, packaging, combo.score)];
   });
   for (const recommendation of recommendations) {
-    recommendation.additions = pool.filter((candidate) => !recommendation.items.some((item) => item.product.id === candidate.product.id) && priceOf(candidate) * intent.quantity <= recommendation.pricing.remaining).slice(0, 3);
+    recommendation.additions = pool.filter((candidate) => candidate.occasionTags.includes(intent.occasion) && !recommendation.items.some((item) => item.product.id === candidate.product.id) && priceOf(candidate) * intent.quantity <= recommendation.pricing.remaining).slice(0, 3);
   }
 
   const relaxations: GiftRecommendationResult['relaxations'] = [];

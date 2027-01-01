@@ -3,6 +3,7 @@ node_modules/
 out/
 .chrome-world/
 .vercel/
+.wrangler/
 tsconfig.tsbuildinfo
 
 # Local release archives

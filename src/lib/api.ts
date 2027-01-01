@@ -1,3 +1,5 @@
+import { studioDetails } from './studio-details';
+import { available } from './pricing';
 import { legalPolicyPages } from '@/data/legalPolicies';
 import { derivedProductSlug } from './product-routing';
 import { customerProductName, customerProductCopy } from './customer-product-copy';
@@ -60,6 +62,7 @@ export interface ProductVariant {
   attributes?: Record<string, string>;
   colorHex?: string;
   imageUrl?: string;
+  dimensions?: string;
 }
 
 export interface Product {
@@ -85,6 +88,10 @@ export interface Product {
   medium?: string;
   material?: string;
   dimensions?: string;
+  frameDimensions?: string;
+  glassDimensions?: string;
+  hanging?: string;
+  packaging?: string;
   weight?: string;
   colorPalette?: string[];
   style?: string[];
@@ -164,6 +171,8 @@ export function normalizeStorefrontProduct(product: Product): Product {
     handmade_variation?: unknown; dispatch_time?: unknown;
     delivery_estimate?: unknown; return_eligibility?: unknown;
     gift_wrapping_available?: unknown;
+    frame_dimensions?: unknown; glass_dimensions?: unknown; hanging_hardware?: unknown;
+    packaging_details?: unknown; personalization_options?: unknown;
     route_slug?: unknown;
     updated_at?: unknown;
   };
@@ -197,10 +206,17 @@ export function normalizeStorefrontProduct(product: Product): Product {
     };
   }) : product.variants;
 
-  const name = customerProductName(product.name || '');
+  const details = studioDetails(product, customerProductName(product.name || ''));
+  const { name } = details;
+  const personalisation = product.personalizationOptions ?? source.personalization_options;
   return {
     ...product,
-    name,
+    ...details,
+    frameDimensions: cleanText(source.frame_dimensions) || details.frameDimensions,
+    glassDimensions: product.glassDimensions || cleanText(source.glass_dimensions),
+    hanging: cleanText(source.hanging_hardware) || details.hanging,
+    packaging: product.packaging || cleanText(source.packaging_details),
+    personalizationOptions: Array.isArray(personalisation) ? personalisation.filter(v => typeof v === 'string' && v.trim()) : undefined,
     routeSlug: product.routeSlug || cleanText(source.route_slug) || (name !== product.name && product.name ? derivedProductSlug(product) : undefined),
     erpUpdatedAt: product.erpUpdatedAt || cleanText(source.updated_at),
     images: Array.from(new Set([
@@ -211,9 +227,9 @@ export function normalizeStorefrontProduct(product: Product): Product {
     artworkStory: customerProductCopy(product.artworkStory || cleanText(source.description)),
     artistNotes: customerProductCopy(product.artistNotes),
     seo: product.seo ? { ...product.seo, description: customerProductCopy(product.seo.description) || '' } : undefined,
-    careInstructions: product.careInstructions || cleanText(source.care_instructions),
+    careInstructions: product.careInstructions || cleanText(source.care_instructions) || details.careInstructions,
     leadTime: product.leadTime || cleanText(source.lead_time),
-    contents: product.contents || cleanText(source.contents),
+    contents: cleanText(source.contents) || details.contents,
     handmadeVariation: product.handmadeVariation || cleanText(source.handmade_variation),
     dispatchTime: product.dispatchTime || cleanText(source.dispatch_time),
     deliveryEstimate: product.deliveryEstimate || cleanText(source.delivery_estimate),
@@ -260,7 +276,7 @@ export function isStorefrontInventoryProduct(product: Product): boolean {
   return isPublishedProduct(product) &&
     Number(product.quantity ?? 0) > 0 &&
     product?.availability !== 'out_of_stock' &&
-    product.isSoldOut !== true;
+    product.isSoldOut !== true && (!product.variants?.length || product.variants.some(available));
 }
 
 function normalizeProductList(payload: unknown): Product[] {
@@ -597,7 +613,7 @@ export const api = {
         estimatedDays?: number;
         etd?: string;
       };
-      const rate = Number(simpleQuote.rate);
+      const rate = simpleQuote.rate == null || String(simpleQuote.rate).trim() === '' ? NaN : Number(simpleQuote.rate);
       if (!Number.isFinite(rate) || rate < 0) {
         throw new Error('The courier service did not return a valid shipping rate. Please ask the studio to confirm delivery.');
       }

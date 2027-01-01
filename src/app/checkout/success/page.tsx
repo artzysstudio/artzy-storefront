@@ -35,6 +35,8 @@ function SuccessContent() {
         </Link>
       </div>
 
+      <p>Once your piece arrives, we’d love to see it in its new home. <a href="mailto:artzysstudio@gmail.com?subject=My%20Artzy%27s%20Studio%20review">Share a review or photograph</a>. We’ll ask before publishing it.</p>
+
       {searchParams.get('guest') === 'true' && (
         <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '2rem', textAlign: 'left' }}>
           <h3 style={{ marginBottom: '1rem' }}>Keep this order easy to find</h3>

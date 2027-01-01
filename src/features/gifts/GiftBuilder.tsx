@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useLiveCatalogue } from '@/hooks/useLiveCatalogue';
+import { unitPrice, rupees as money } from '@/lib/pricing';
 import { productPath } from '@/lib/product-routing';
 import type { Product } from '@/lib/api';
 import { useCart } from '@/context/CartContext';
@@ -19,11 +20,12 @@ const stepHelp = [
   'Choose a comfortable delivery window. The studio confirms the final date before payment.',
 ];
 const quickStarts: Array<{ label: string; note: string; intent: Partial<GiftIntent> }> = [
+  { label: 'Gifts under ₹500', note: 'Small gestures · up to ₹499', intent: { occasion: 'thank-you', recipient: 'friend', budget: 499, styles: ['artistic'] } },
   { label: 'Birthday delight', note: 'Colourful · under ₹1,500', intent: { occasion: 'birthday', recipient: 'friend', budget: 1500, styles: ['colourful', 'artistic'] } },
   { label: 'Wedding keepsake', note: 'Elegant · for a couple', intent: { occasion: 'wedding', recipient: 'couple', budget: 3000, styles: ['elegant', 'decorative'] } },
   { label: 'New-home warmth', note: 'Useful art · under ₹2,000', intent: { occasion: 'housewarming', recipient: 'family', budget: 2000, styles: ['functional', 'decorative'] } },
-  { label: 'A heartfelt thank-you', note: 'Small, artistic gesture', intent: { occasion: 'thank-you', recipient: 'friend', budget: 1000, styles: ['handmade', 'artistic'] } },
-  { label: 'Team & client gifts', note: 'Start with quantity and budget', intent: { occasion: 'corporate', recipient: 'employee', quantity: 10, budget: 10000, styles: ['functional'], budgetMode: 'total' } },
+  { label: 'Festive treasures', note: 'Traditional · up to ₹1,500', intent: { occasion: 'festival', recipient: 'family', budget: 1500, styles: ['traditional', 'handmade'] } },
+  { label: 'Team & client gifts', note: 'From two gifts · set your quantity', intent: { occasion: 'corporate', recipient: 'employee', quantity: 2, budget: 2000, styles: ['functional'], budgetMode: 'total' } },
 ];
 const occasions = ['Birthday', 'Anniversary', 'Wedding', 'Housewarming', 'Baby shower', 'Festival', 'Thank you', 'Farewell', 'Corporate', 'Return gift'];
 const recipients = ['Her', 'Him', 'Couple', 'Child', 'Parents', 'Friend', 'Colleague', 'Employee', 'Client', 'Teacher', 'Family'];
@@ -35,7 +37,6 @@ const deliveryOptions: Array<[GiftIntent['deliveryWindow'], string, string]> = [
   ['one-week', 'Within 1 week', 'A wider ready-stock selection'],
   ['date', 'Choose a date', 'We validate the date before recommending'],
 ];
-const money = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
 const slug = (value: string) => value.toLowerCase().replace(/\s+/g, '-');
 
 export default function GiftBuilder({ products: initialProducts }: { products: Product[] }) {
@@ -100,7 +101,7 @@ export default function GiftBuilder({ products: initialProducts }: { products: P
       return;
     }
     setBagMessage('Gift plan added. You can review quantities and delivery in your bag.');
-    const additionTotal = addition ? (addition.product.salePrice || addition.product.price) * intent.quantity : 0;
+    const additionTotal = addition ? unitPrice(addition.product) * intent.quantity : 0;
     const pricing = { ...recommendation.pricing, products: recommendation.pricing.products + additionTotal, total: recommendation.pricing.total + additionTotal, remaining: recommendation.pricing.remaining - additionTotal };
     const bundle: GiftCartBundle = {
       id: `gift-${Date.now()}`,
@@ -112,7 +113,7 @@ export default function GiftBuilder({ products: initialProducts }: { products: P
       budgetMode: intent.budgetMode,
       quantity: intent.quantity,
       requiredDate: intent.requiredDate || undefined,
-      items: selectedItems.map(({ product, variantId, variantLabel }) => ({ productId: product.id, name: product.name, quantity: intent.quantity, unitPrice: product.salePrice || product.price, variantId, variantLabel, availableStock: product.quantity })),
+      items: selectedItems.map(({ product, variantId, variantLabel }) => ({ productId: product.id, name: product.name, quantity: intent.quantity, unitPrice: unitPrice(product), variantId, variantLabel, availableStock: product.quantity })),
       packaging: { id: recommendation.packaging.id, name: recommendation.packaging.name, unitPrice: recommendation.packaging.unitPrice, total: recommendation.pricing.packaging },
       personalisation: { type: intent.personalisation, request: intent.personalisationText || undefined, unitPrice: 0, total: 0 },
       pricing,
@@ -120,6 +121,11 @@ export default function GiftBuilder({ products: initialProducts }: { products: P
     };
     addGiftBundle(bundle);
     setAddedId(recommendation.id);
+    trackEvent({ eventName: 'add_to_cart', properties: { ecommerce: {
+      currency: 'INR', value: pricing.products, items: bundle.items.map(item => ({
+        item_id: item.productId, item_name: item.name, price: item.unitPrice, quantity: item.quantity,
+      })),
+    } } });
     trackEvent({ eventName: 'gift_bundle_added_to_cart', properties: { recommendation: recommendation.kind, total: pricing.total, quantity: intent.quantity } });
   };
 
@@ -169,7 +175,7 @@ export default function GiftBuilder({ products: initialProducts }: { products: P
     </div>
 
     {bagMessage && <p role="status">{bagMessage} <Link href="/checkout/">Review bag →</Link></p>}
-    {showResults && <div className="gift-results" aria-live="polite"><header><span className="gift-kicker">Validated against current catalogue</span><h2>Your Artzy gift plans</h2><p>{status === 'ready' ? result.message : 'We’ll match your brief with the current studio collection.'}</p></header>{status === 'loading' ? <p role="status">Checking current gift availability…</p> : status === 'error' ? <div className="gift-empty"><h3>We couldn’t check current stock.</h3><p>Your gift brief is saved here. Please try again.</p><button onClick={retry}>Check availability again</button></div> : result.recommendations.length ? <div className="gift-result-grid">{result.recommendations.map((recommendation) => <article className="gift-result-card" key={recommendation.id}><span className="gift-result-label">{recommendation.label}</span><div className="gift-result-images">{recommendation.items.slice(0,3).map(({product}) => <Image key={product.id} src={product.images[0]} alt={product.name} width={240} height={240} unoptimized/>)}</div><h3>{recommendation.items.length === 1 ? recommendation.items[0].product.name : recommendation.items.length + '-Piece Studio Gift Set'}</h3><div className="gift-product-links">{recommendation.items.map(({ product }) => <Link key={product.id} href={productPath(product)}>{product.name} →</Link>)}</div><p>{recommendation.items.map(item => item.variantLabel).filter(Boolean).join(" · ")}</p><p>{recommendation.reason}</p><ul><li>{recommendation.stockMessage}</li><li>{recommendation.packaging.name}</li><li>{recommendation.dispatchMessage}</li></ul><div className="gift-price"><b>{money(recommendation.pricing.total)}</b><span>{money(recommendation.pricing.products)} products + {recommendation.pricing.packaging ? money(recommendation.pricing.packaging) : 'included'} wrap</span><small>{money(recommendation.pricing.remaining)} left before delivery and any applicable taxes</small></div>{recommendation.additions[0] && <button className="use-budget" onClick={() => addPlan(recommendation, true)}>Use more of my budget: add {recommendation.additions[0].product.name}</button>}<button className="add-plan" disabled={addedId === recommendation.id || status !== 'ready'} onClick={() => addPlan(recommendation)}>{addedId === recommendation.id ? 'Added to bag ✓' : `Add full plan to bag`}</button></article>)}</div> : <div className="gift-empty"><h3>Let’s adjust your gift brief</h3><p>{result.message}</p><div>{result.relaxations.map((item) => <button key={item} onClick={() => { if(item === 'delivery') set('deliveryWindow','no-rush'); if(item === 'personalisation') set('personalisation','none'); if(item === 'quantity') set('quantity',1); if(item === 'style') set('styles',[]); if(item === 'budget') set('budget',Math.ceil(intent.budget * 1.2)); setShowResults(true); }}>{item === 'budget' ? 'Increase budget to ' + money(Math.ceil(intent.budget * 1.2)) : item === 'quantity' ? 'Try one gift' : item === 'delivery' ? 'I can wait longer' : 'Remove personalisation'}</button>)}</div><Link href="/for-business">Ask the studio for a custom plan →</Link></div>}</div>}
+    {showResults && <div className="gift-results" aria-live="polite"><header><span className="gift-kicker">Validated against current catalogue</span><h2>Your Artzy gift plans</h2><p>{status === 'ready' ? result.message : 'We’ll match your brief with the current studio collection.'}</p></header>{status === 'loading' ? <p role="status">Checking current gift availability…</p> : status === 'error' ? <div className="gift-empty"><h3>We couldn’t check current stock.</h3><p>Your gift brief is saved here. Please try again.</p><button onClick={retry}>Check availability again</button></div> : result.recommendations.length ? <div className="gift-result-grid">{result.recommendations.map((recommendation) => <article className="gift-result-card" key={recommendation.id}><span className="gift-result-label">{recommendation.label}</span><div className="gift-result-images">{recommendation.items.slice(0,3).map(({product}) => <Image key={product.id} src={product.images[0]} alt={product.name} width={240} height={240} unoptimized/>)}</div><h3>{recommendation.items.length === 1 ? recommendation.items[0].product.name : recommendation.items.length + '-Piece Studio Gift Set'}</h3><div className="gift-product-links">{recommendation.items.map(({ product }) => <Link key={product.id} href={productPath(product)}>{product.name} · {money(unitPrice(product))} each →</Link>)}</div><p>{recommendation.items.map(item => item.variantLabel).filter(Boolean).join(" · ")}</p><p>{recommendation.reason}</p><ul><li>{recommendation.stockMessage}</li><li>{recommendation.packaging.name}</li><li>{recommendation.dispatchMessage}</li></ul><div className="gift-price"><b>{money(recommendation.pricing.total)}</b><span>{money(recommendation.pricing.products)} products + {recommendation.pricing.packaging ? money(recommendation.pricing.packaging) : 'included'} wrap</span><small>{money(recommendation.pricing.remaining)} left before delivery and any applicable taxes</small></div>{recommendation.additions[0] && <button className="use-budget" disabled={addedId === recommendation.id || status !== 'ready'} onClick={() => addPlan(recommendation, true)}>Add plan with {recommendation.additions[0].product.name} · {money(recommendation.pricing.total + unitPrice(recommendation.additions[0].product) * intent.quantity)}</button>}<button className="add-plan" disabled={addedId === recommendation.id || status !== 'ready'} onClick={() => addPlan(recommendation)}>{addedId === recommendation.id ? 'Added to bag ✓' : 'Add plan · ' + money(recommendation.pricing.total)}</button></article>)}</div> : <div className="gift-empty"><h3>Let’s adjust your gift brief</h3><p>{result.message}</p><div>{result.relaxations.map((item) => <button key={item} onClick={() => { if(item === 'delivery') set('deliveryWindow','no-rush'); if(item === 'personalisation') set('personalisation','none'); if(item === 'quantity') set('quantity',1); if(item === 'style') set('styles',[]); if(item === 'budget') set('budget',Math.ceil(intent.budget * 1.2)); setShowResults(true); }}>{item === 'budget' ? 'Increase budget to ' + money(Math.ceil(intent.budget * 1.2)) : item === 'quantity' ? 'Try one gift' : item === 'delivery' ? 'I can wait longer' : 'Remove personalisation'}</button>)}</div><Link href="/for-business">Ask the studio for a custom plan →</Link></div>}</div>}
   </section>;
 }
 
