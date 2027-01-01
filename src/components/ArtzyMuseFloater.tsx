@@ -145,7 +145,11 @@ export default function ArtzyMuseFloater() {
     const sync = () => setMobileSlot(compact.matches ? document.getElementById("mobile-muse-slot") : null);
     sync();
     compact.addEventListener("change", sync);
-    return () => compact.removeEventListener("change", sync);
+    window.addEventListener("artzy:header-ready", sync);
+    return () => {
+      compact.removeEventListener("change", sync);
+      window.removeEventListener("artzy:header-ready", sync);
+    };
   }, [pathname]);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);

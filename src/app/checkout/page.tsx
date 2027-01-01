@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function CheckoutPage() {
   const products = await api.products.list();
   return (
-    <main className="container" style={{ paddingTop: '8rem', paddingBottom: '4rem', minHeight: '80vh' }}>
+    <main className="container" style={{ paddingTop: '3rem', paddingBottom: '4rem', minHeight: '80vh' }}>
       <CheckoutClient initialProducts={products} />
     </main>
   );

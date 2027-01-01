@@ -48,7 +48,7 @@ function SuccessContent() {
 
 export default function CheckoutSuccessPage() {
   return (
-    <main className="container" style={{ paddingTop: '8rem', paddingBottom: '4rem', minHeight: '80vh' }}>
+    <main className="container" style={{ paddingTop: '3rem', paddingBottom: '4rem', minHeight: '80vh' }}>
       <Suspense fallback={<div style={{ textAlign: 'center' }}>Loading...</div>}>
         <SuccessContent />
       </Suspense>

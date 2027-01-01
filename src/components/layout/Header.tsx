@@ -57,6 +57,10 @@ function Icon({ name }: { name: 'search' | 'account' | 'cart' }) {
 
 export default function Header() {
   const pathname = usePathname();
+  // Account and checkout headers can mount after the route has changed.
+  useEffect(() => {
+    window.dispatchEvent(new Event('artzy:header-ready'));
+  }, []);
   const erpCategories = useERPCategories();
   const navigation = NAV.map(group => group.href === '/shop' ? { ...group, items: [
     { label: 'Shop All', href: '/shop/' },
