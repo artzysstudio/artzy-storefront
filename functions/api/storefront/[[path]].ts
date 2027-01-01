@@ -39,7 +39,7 @@ export const onRequest = async (context: RouteContext) => {
       new URL(context.request.url).hostname.endsWith(".artzy-storefront.pages.dev")) {
     try {
       const response = await fetch(CANONICAL_STOREFRONT_ORIGIN + "/api/storefront/" + route, {
-        headers: { accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(8000),
+        headers: { accept: "application/json" },
       });
       if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
         return new Response(response.body, { headers: { "content-type": "application/json", "cache-control": "no-store" } });

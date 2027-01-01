@@ -109,7 +109,7 @@ export default function Header() {
     <div className="store-announcement">Complimentary shipping on orders of ₹1,499 or more <span>·</span> <em>Where intention meets canvas</em></div>
     <header className="store-header" ref={headerRef}>
       <div className="store-header__inner">
-        <Link href="/" prefetch={false} className="store-brand" aria-label="Artzy's Studio home">
+        <Link href="/" prefetch={false} className="store-brand" aria-label="Artzy's Studio by Deepti J. Shah · Home">
           <img src={ARTZY_LOGO} alt="Artzy's Studio" width="88" height="81" />
           <span>By Deepti J. Shah</span>
         </Link>

@@ -19,7 +19,7 @@ export default function Footer() {
             <SocialLinks location="footer" />
           </div>
           <div className="footer-col">
-            <h4>Explore Artzy</h4>
+            <h2>Explore Artzy</h2>
             <ul className="footer-links">
               <li><Link href="/shop">Shop</Link></li>
               <li><Link href="/gifts">Gifts</Link></li>
@@ -31,7 +31,7 @@ export default function Footer() {
             </ul>
           </div>
           <div className="footer-col footer-location">
-            <h4>Studio Address</h4>
+            <h2>Studio Address</h2>
             <div className="footer-location-card">
               <div className="footer-location-title">
                 <span className="footer-location-icon" aria-hidden="true">⌖</span>
@@ -52,7 +52,7 @@ export default function Footer() {
             </div>
           </div>
           <div className="footer-col">
-            <h4>Contact</h4>
+            <h2>Contact</h2>
             <ul className="footer-links">
               <li><a href="mailto:artzysstudio@gmail.com">artzysstudio@gmail.com</a></li>
               <li><a href="tel:+919158680722">+91 91586 80722</a></li>
@@ -62,7 +62,7 @@ export default function Footer() {
           </div>
         </div>
         <section className="footer-customer-info" aria-labelledby="footer-customer-info-title">
-          <h4 id="footer-customer-info-title">Customer care &amp; policies</h4>
+          <h2 id="footer-customer-info-title">Customer care &amp; policies</h2>
           <nav className="footer-policy-links" aria-label="Customer care and legal information">
             <Link href="/contact">Visit &amp; contact <span aria-hidden="true">→</span></Link>
             <Link href="/shipping-policy">Shipping &amp; delivery <span aria-hidden="true">→</span></Link>
@@ -77,7 +77,7 @@ export default function Footer() {
         <div className="footer-bottom">
           <span>
             © 2026 Artzy’s Studio. All rights reserved. ·{' '}
-            <a href="https://cradlabs.in/" target="_blank" rel="noreferrer" aria-label="Designed and developed by Jaisal Shah — visit CRAD Labs">
+            <a href="https://cradlabs.in/" target="_blank" rel="noreferrer" aria-label="Designed &amp; Developed by Jaisal Shah · Visit CRAD Labs">
               Designed &amp; Developed by Jaisal Shah
             </a>
           </span>

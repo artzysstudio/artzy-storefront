@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 export default function PremiumHero({ imageUrl }: { imageUrl: string }) {
   return <section className="handmade-hero" aria-labelledby="handmade-hero-title">
-    <img className="handmade-hero__image" src={imageUrl} alt="Floral hand-painted tray, coasters and desk organisers from Artzy’s Studio" />
+    <img fetchPriority="high" className="handmade-hero__image" src={imageUrl} alt="Floral hand-painted tray, coasters and desk organisers from Artzy’s Studio" />
     <div className="handmade-hero__shade" aria-hidden="true" />
     <div className="handmade-hero__copy">
       <span className="handmade-hero__eyebrow">Handmade in Pune · Deepti J. Shah &amp; her deaf artist team</span>
