@@ -32,7 +32,7 @@ function variantName(variant: ProductVariant, index: number): string {
 }
 
 function isAvailable(product: Product, variant?: ProductVariant): boolean {
-  if (product.isSoldOut || product.availability === 'out_of_stock') return false;
+  if (product.quantity === 0 || product.isSoldOut || product.availability === 'out_of_stock') return false;
   if (!variant) return product.quantity !== 0;
   return variant.isAvailable !== false && variant.quantity !== 0;
 }

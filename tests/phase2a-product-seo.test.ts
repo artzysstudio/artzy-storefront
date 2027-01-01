@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import erpProducts from '../src/data/erp-products.json';
-import { isStorefrontInventoryProduct, normalizeStorefrontProduct, type Product } from '../src/lib/api';
+import { isPublishedProduct, normalizeStorefrontProduct, type Product } from '../src/lib/api';
 import { buildProductOffers } from '../src/lib/product-structured-data';
 import { validErpLastModified } from '../src/lib/sitemap-dates';
 
-const products = (erpProducts as Product[]).map(normalizeStorefrontProduct).filter(isStorefrontInventoryProduct);
+const products = (erpProducts as Product[]).map(normalizeStorefrontProduct).filter(isPublishedProduct);
 
 test('all published products expose positive ERP-backed structured prices', () => {
-  assert.equal(products.length, 50);
+  assert.ok(products.length > 0);
+  assert.equal(products.length, erpProducts.length);
   for (const product of products) {
     const offers = buildProductOffers(product, `https://www.artzysstudio.in/products/${product.routeSlug}/`);
     const list = Array.isArray(offers) ? offers : [offers];
@@ -16,6 +17,7 @@ test('all published products expose positive ERP-backed structured prices', () =
     for (const offer of list) {
       assert.equal(offer['@type'], 'Offer');
       assert.equal(offer.priceCurrency, 'INR');
+      if (product.quantity === 0) assert.equal(offer.availability, 'https://schema.org/OutOfStock');
       assert.ok(Number.isFinite(offer.price) && offer.price > 0, `${product.id} has invalid price`);
     }
   }

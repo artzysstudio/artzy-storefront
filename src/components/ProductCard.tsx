@@ -17,6 +17,7 @@ export default function ProductCard({ product, className, onView }: { product: P
   const stockQuantity = normaliseStockLimit(product.quantity);
   const quantityInBag = items.find((item) => item.productId === product.id && !item.variantId)?.quantity || 0;
   const remaining = remainingStock(stockQuantity, quantityInBag);
+  const chooseOptions = !isCorporate && !product.isSoldOut && Boolean(product.variants?.length);
   const stockReached = remaining === 0;
 
   if (!isStorefrontInventoryProduct(product)) return null;
@@ -64,7 +65,7 @@ export default function ProductCard({ product, className, onView }: { product: P
       )}
 
       <div className="product-meta">
-        <span className="product-category">{storefrontCategoryLabel(product.category)}</span>
+        <span className="product-category">{storefrontCategoryLabel(product.category, product.name)}</span>
         {onView ? <button type="button" className="product-name-link product-name-trigger" onClick={onView}>
           <h3 className="product-name"><RichProductName name={product.name} /></h3>
         </button> : <Link href={productPath(product)} className="product-name-link"><h3 className="product-name"><RichProductName name={product.name} /></h3></Link>}
@@ -72,7 +73,9 @@ export default function ProductCard({ product, className, onView }: { product: P
       </div>
 
       <div className="product-card-actions">
-        <button
+        {chooseOptions ? (
+          <Link className="quick-add-button choose-options" href={productPath(product)}>Choose options</Link>
+        ) : <button
           className={`quick-add-button${added ? ' added' : ''}`}
           disabled={product.isSoldOut || stockReached}
           onClick={handlePrimaryAction}
@@ -86,7 +89,7 @@ export default function ProductCard({ product, className, onView }: { product: P
               : added
                 ? 'Added ✓'
                 : quantityInBag > 0 ? 'Add another' : 'Add to bag'}
-        </button>
+        </button>}
         {!isCorporate && stockQuantity !== null && stockQuantity > 0 && (
           <small className="product-card-stock">{stockQuantity === 1 ? 'One available' : `${stockQuantity} available`}</small>
         )}

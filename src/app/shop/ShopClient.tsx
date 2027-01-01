@@ -66,6 +66,11 @@ function ShopContent({
   const [priceLimit, setMaxPrice] = useState<number | null>(null);
   const maxPrice = priceLimit ?? highestPrice;
   useEffect(() => {
+    if (window.location.hash === '#shop-products') {
+      document.getElementById('shop-products')?.scrollIntoView({ block: 'start' });
+    }
+  }, []);
+  useEffect(() => {
     const read = () => {
       const params = new URLSearchParams(window.location.search);
       setSelectedCategory(params.get('category') ? catalogueCategory(params.get('category')!) : '');
@@ -100,11 +105,16 @@ function ShopContent({
   }, [legacyProductRoutes, products]);
 
   useEffect(() => {
-    document.body.style.overflow = mobileFiltersOpen ? 'hidden' : '';
+    if (!mobileFiltersOpen) return;
+    const desktop = window.matchMedia('(min-width: 769px)');
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    desktop.addEventListener('change', closeFilters);
     return () => {
-      document.body.style.overflow = '';
+      desktop.removeEventListener('change', closeFilters);
+      document.body.style.overflow = previous;
     };
-  }, [mobileFiltersOpen]);
+  }, [mobileFiltersOpen, closeFilters]);
 
   const filteredProducts = useMemo(() => {
     const filtered = products.filter((product) => {
@@ -154,7 +164,7 @@ function ShopContent({
     document.getElementById('shop-products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const filterPanel = (
+  const filterPanel = (scope: 'desktop' | 'mobile') => (
     <>
       <div className="filter-panel-heading">
         <div>
@@ -171,7 +181,7 @@ function ShopContent({
         <label className="filter-option">
           <input
             type="radio"
-            name="category"
+            name={scope + "-category"}
             checked={!selectedCategory}
             onChange={() => setSelectedCategory('')}
           />
@@ -181,7 +191,7 @@ function ShopContent({
           <label className="filter-option" key={category}>
             <input
               type="radio"
-              name="category"
+              name={scope + "-category"}
               checked={slugify(selectedCategoryLabel) === slugify(category)}
               onChange={() => setSelectedCategory(category)}
             />
@@ -212,7 +222,7 @@ function ShopContent({
             <label className="filter-option" key={occasion}>
               <input
                 type="radio"
-                name="occasion"
+                name={scope + "-occasion"}
                 checked={selectedOccasion === occasion}
                 onChange={() => setSelectedOccasion(occasion)}
               />
@@ -229,7 +239,7 @@ function ShopContent({
             <label className="filter-option" key={room}>
               <input
                 type="radio"
-                name="room"
+                name={scope + "-room"}
                 checked={selectedRoom === room}
                 onChange={() => setSelectedRoom(room)}
               />
@@ -285,12 +295,12 @@ function ShopContent({
         </div>}
 
         <div className="shop-toolbar">
-          <div className="results-count">{status === 'loading' ? 'Checking current stock…' : filteredProducts.length + ' pieces found'}</div>
+          <div className="results-count">{status === 'loading' ? 'Loading…' : filteredProducts.length + (filteredProducts.length === 1 ? ' piece' : ' pieces')}</div>
           <div className="shop-toolbar-actions">
             <button
               className="mobile-filter-button"
               onClick={() => setMobileFiltersOpen(true)}
-              aria-expanded={mobileFiltersOpen}
+              aria-haspopup="dialog" aria-expanded={mobileFiltersOpen}
             >
               Filters {activeFilterCount > 0 && <span>{activeFilterCount}</span>}
             </button>
@@ -314,7 +324,7 @@ function ShopContent({
       </div>
 
       <div className="shop-layout">
-        <aside className="shop-filters desktop-filters">{filterPanel}</aside>
+        <aside className="shop-filters desktop-filters">{filterPanel('desktop')}</aside>
         <section className="shop-results" aria-live="polite">
           {status === 'loading' && !products.length ? <p role="status">Loading the studio collection…</p> : status === 'error' && !products.length ? <div className="empty-results"><h2>We couldn’t load the collection</h2><p>Please try again to check current availability.</p><button className="btn" onClick={retry}>Try again</button></div> : filteredProducts.length > 0 ? (
             <>
@@ -358,11 +368,14 @@ function ShopContent({
               <strong>Filter products</strong>
               <button onClick={() => setMobileFiltersOpen(false)} aria-label="Close filters">×</button>
             </div>
-            <div className="filter-drawer-content">{filterPanel}</div>
+            <div className="filter-drawer-content">{filterPanel('mobile')}</div>
             <div className="filter-drawer-actions">
               <button className="btn" onClick={clearFilters}>Clear</button>
-              <button className="btn btn-solid" onClick={() => setMobileFiltersOpen(false)}>
-                View products
+              <button className="btn btn-solid" onClick={() => {
+                closeFilters();
+                document.getElementById('shop-products')?.scrollIntoView({ block: 'start' });
+              }}>
+                View {filteredProducts.length} {filteredProducts.length === 1 ? 'piece' : 'pieces'}
               </button>
             </div>
           </aside>

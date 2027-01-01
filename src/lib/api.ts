@@ -1,5 +1,6 @@
 import { legalPolicyPages } from '@/data/legalPolicies';
-import { customerProductCopy } from './customer-product-copy';
+import { derivedProductSlug } from './product-routing';
+import { customerProductName, customerProductCopy } from './customer-product-copy';
 
 const getEnv = (key: string) => {
   try { return typeof process !== 'undefined' && process.env ? process.env[key] : undefined; } catch (e) { return undefined; }
@@ -196,9 +197,11 @@ export function normalizeStorefrontProduct(product: Product): Product {
     };
   }) : product.variants;
 
+  const name = customerProductName(product.name || '');
   return {
     ...product,
-    routeSlug: product.routeSlug || cleanText(source.route_slug),
+    name,
+    routeSlug: product.routeSlug || cleanText(source.route_slug) || (name !== product.name && product.name ? derivedProductSlug(product) : undefined),
     erpUpdatedAt: product.erpUpdatedAt || cleanText(source.updated_at),
     images: Array.from(new Set([
       ...images,
@@ -234,7 +237,8 @@ export function normalizeStorefrontProduct(product: Product): Product {
  * excludes design concepts, generic fallback imagery and records whose studio
  * photography has not been uploaded yet.
  */
-export function isStorefrontInventoryProduct(product: Product): boolean {
+/** Published product pages remain addressable while an item is sold out. */
+export function isPublishedProduct(product: Product): boolean {
   const primaryImage = Array.isArray(product?.images) ? product.images[0] : '';
   let isArtzyMedia = false;
 
@@ -248,11 +252,15 @@ export function isStorefrontInventoryProduct(product: Product): boolean {
     product?.id &&
     product?.name &&
     Number(product?.price) > 0 &&
-    Number(product?.quantity ?? 0) > 0 &&
-    product?.availability !== 'out_of_stock' &&
-    product?.isSoldOut !== true &&
     isArtzyMedia
   );
+}
+
+export function isStorefrontInventoryProduct(product: Product): boolean {
+  return isPublishedProduct(product) &&
+    Number(product.quantity ?? 0) > 0 &&
+    product?.availability !== 'out_of_stock' &&
+    product.isSoldOut !== true;
 }
 
 function normalizeProductList(payload: unknown): Product[] {

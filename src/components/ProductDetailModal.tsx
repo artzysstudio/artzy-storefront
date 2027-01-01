@@ -1,5 +1,7 @@
 "use client";
 import Link from 'next/link';
+import ProductDelivery from './ProductDelivery';
+import { lotusDimensions } from '@/lib/customer-product-copy';
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -63,7 +65,11 @@ export default function ProductDetailModal({
     selected?.isAvailable === false ||
     stockQuantity === 0;
   const displayPrice = selected?.price ?? product.salePrice ?? product.price;
-  const deliveryTime = product.deliveryEstimate || product.dispatchTime || product.leadTime;
+  const dimensions = product.dimensions || lotusDimensions(product.id, selected?.name);
+  const dispatch = product.dispatchTime || product.leadTime || product.productionLeadTime;
+  const enquiry = 'https://wa.me/919158680722?text=' + encodeURIComponent(
+    'Could you confirm the details and dispatch time for ' + product.name + (selected ? ' (' + variantLabel(selected, selectedVariant) + ')' : '') + '? ' + (product.sku || '')
+  );
 
   useEffect(() => {
     if (standalone) return;
@@ -144,7 +150,7 @@ export default function ProductDetailModal({
         </section>
 
         <section className="product-detail-copy">
-          <span className="product-detail-category">{storefrontCategoryLabel(product.category)}</span>
+          <span className="product-detail-category">{storefrontCategoryLabel(product.category, product.name)}</span>
           {standalone
             ? <h1 id="product-detail-title"><RichProductName name={product.name} /></h1>
             : <h2 id="product-detail-title"><RichProductName name={product.name} /></h2>}
@@ -153,7 +159,7 @@ export default function ProductDetailModal({
 
           <div className={`product-stock ${soldOut ? "out" : ""}`}>
             <span aria-hidden="true"></span>
-            {!commerceReady
+            {!commerceReady && !soldOut
               ? "Checking current availability"
               : soldOut
               ? "Currently unavailable"
@@ -177,6 +183,7 @@ export default function ProductDetailModal({
                     className={selectedVariant === index ? "active" : ""}
                     type="button"
                     key={variant.id || variant.sku || index}
+                    aria-pressed={selectedVariant === index}
                     disabled={variant.isAvailable === false || variant.quantity === 0}
                     onClick={() => {
                       setSelectedVariant(index);
@@ -200,7 +207,9 @@ export default function ProductDetailModal({
           <dl className="product-facts">
             {product.medium && <div><dt>Medium</dt><dd>{product.medium}</dd></div>}
             {product.material && <div><dt>Material</dt><dd>{product.material}</dd></div>}
-            <div><dt>Dimensions</dt><dd>{product.dimensions || "Please confirm the size with the studio before ordering."}</dd></div>
+            {dimensions && <div><dt>Dimensions</dt><dd>{dimensions}</dd></div>}
+            {product.personalizationOptions?.length ? <div><dt>Personalisation</dt><dd>{product.personalizationOptions.join(', ')}</dd></div> : null}
+            {dispatch && <div><dt>Dispatch</dt><dd>{dispatch}</dd></div>}
             {product.weight && <div><dt>Weight</dt><dd>{product.weight}</dd></div>}
             {product.contents && <div><dt>Contents</dt><dd>{product.contents}</dd></div>}
             {product.artist && <div><dt>Artist</dt><dd>{product.artist}</dd></div>}
@@ -209,9 +218,9 @@ export default function ProductDetailModal({
             {typeof product.giftWrappingAvailable === 'boolean' && <div><dt>Gift wrapping</dt><dd>{product.giftWrappingAvailable ? 'Available' : 'Not available'}</dd></div>}
           </dl>
 
-          {deliveryTime && <div className="delivery-card">
+          {product.deliveryEstimate && <div className="delivery-card">
             <strong>Delivery estimate</strong>
-            <span>{deliveryTime}</span>
+            <span>{product.deliveryEstimate}</span>
           </div>}
 
           {product.careInstructions && (
@@ -221,10 +230,13 @@ export default function ProductDetailModal({
             </details>
           )}
 
-          {!product.careInstructions && <p>Need material or care details? <Link href="/contact/#visit">Ask the studio before choosing →</Link></p>}
+          {(!dimensions || !product.material || !product.careInstructions || !dispatch) &&
+            <p><a href={enquiry} target="_blank" rel="noreferrer">Ask the studio about size, materials, care or dispatch →</a></p>}
+          {!soldOut && commerceReady && <ProductDelivery key={selectedVariantId || product.id} productId={product.id} variantId={selectedVariantId} />}
+          <p><Link href="/shipping-policy/">Shipping</Link> · <Link href="/returns-policy/">Returns and damage</Link></p>
           {availabilityStatus && <p className={`product-live-status${commerceReady ? ' ready' : ''}`} role="status">{availabilityStatus}</p>}
           <button className={`product-detail-add${added ? " added" : ""}`} type="button" disabled={!commerceReady || soldOut || stockReached} onClick={addProduct}>
-            {!commerceReady ? "Checking live availability…" : soldOut ? "Currently unavailable" : stockReached ? stockQuantity === 1 ? "Only one available · already in bag" : "All available stock is in your bag" : added ? "Added to bag ✓" : quantityInBag > 0 ? "Add another to bag" : "Add to bag"}
+            {!commerceReady && !soldOut ? "Checking live availability…" : soldOut ? "Currently unavailable" : stockReached ? stockQuantity === 1 ? "Only one available · already in bag" : "All available stock is in your bag" : added ? "Added to bag ✓" : quantityInBag > 0 ? "Add another to bag" : "Add to bag"}
           </button>
           {!soldOut && quantityInBag > 0 && <small className="product-detail-bag-stock" aria-live="polite">{quantityInBag} in your bag{remaining !== null ? ` · ${remaining} more available` : ''}</small>}
         </section>

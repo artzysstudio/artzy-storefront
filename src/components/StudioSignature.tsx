@@ -6,15 +6,15 @@ export default function StudioSignature() {
   return (
     <section className="studio-signature" aria-labelledby="studio-signature-title">
       <div className="studio-signature__lead">
-        <span>THE ARTZY DIFFERENCE</span>
-        <h2 id="studio-signature-title">Not collected from elsewhere.<br /><em>Created from our own side.</em></h2>
+        <span>VISIT OUR PUNE STUDIO</span>
+        <h2 id="studio-signature-title">Meet us in <em>Kothrud.</em></h2>
       </div>
       <div className="studio-signature__story">
-        <p>Artzy&apos;s Studio is the authored creative world of Deepti J. Shah. Deepti and her deaf artist team develop the idea, paint the surface, shape the craft, compose the digital artwork and assemble the final gift.</p>
-        <p>That single studio voice can move from a one-of-one canvas to a caricature, a gift combination or a complete commercial art brief—without losing its personal character.</p>
+        <p>See the brushwork up close, choose a gift or bring an idea for a commission. For corporate gifts, we can help with quantities, packaging and personal touches.</p>
+        <p>Ground floor, Preetishilp Building, Lane 3, Plot 22, Prashant Society, Paud Road, Kothrud, Pune 411038. Contact us before you visit to confirm opening hours.</p>
         <div className="studio-signature__actions">
-          <Link href="/about">Meet Deepti &amp; the studio →</Link>
-          <Link href="/contact">Discuss a custom or commercial project →</Link>
+          <Link href="/contact/#visit">Directions and contact →</Link>
+          <Link href="/for-business/">Explore corporate gifts →</Link>
         </div>
       </div>
       <div className="studio-signature__pillars">

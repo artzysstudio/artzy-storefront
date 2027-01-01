@@ -10,7 +10,7 @@ import type { ArtDirectionId } from '@/data/artDirections';
 
 export const metadata: Metadata = {
   title: "Custom Hand-Painted Name Plates | Artzy's Studio",
-  description: "Explore Artzy-style botanical, Warli-inspired, lotus and contemporary name-plate directions, then prepare a precise studio-review request.",
+  description: "Design a hand-painted name plate online with artists in Pune, India. Choose a shape, colours and motifs from lotus flowers to Warli scenes.",
   alternates: { canonical: '/name-plates/' },
 };
 

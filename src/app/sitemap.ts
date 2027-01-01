@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next';
 import erpProducts from '@/data/erp-products.json';
-import { isStorefrontInventoryProduct, normalizeStorefrontProduct, type Product } from '@/lib/api';
+import { isPublishedProduct, normalizeStorefrontProduct, type Product } from '@/lib/api';
 import { productPath } from '@/lib/product-routing';
 import { validErpLastModified } from '@/lib/sitemap-dates';
 
@@ -30,7 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
   const products = (erpProducts as Product[])
     .map(normalizeStorefrontProduct)
-    .filter(isStorefrontInventoryProduct)
+    .filter(isPublishedProduct)
     .map((product) => {
       const lastModified = validErpLastModified(product.erpUpdatedAt);
       return {

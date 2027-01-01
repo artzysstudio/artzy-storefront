@@ -30,33 +30,40 @@ export default async function Home() {
       <Header />
       <main>
         <PremiumHero imageUrl="/images/homepage-handmade-hero.webp" />
-        <HomeGiftHamper />
-        <HomeDiscovery />
 
-        <section className="section container" aria-labelledby="fresh-from-studio">
+        <section className="section container studio-picks" aria-labelledby="fresh-from-studio">
           <div className="home-section-heading">
             <div>
-              <h4>Fresh from the studio</h4>
-              <h2 id="fresh-from-studio">Pieces with a pulse</h2>
-              <p className="home-section-source">Available now from the studio</p>
+              <h2 id="fresh-from-studio">Fresh from the studio</h2>
+              <p className="home-section-source">Hand-painted pieces ready to order</p>
             </div>
-            <Link href="/shop">View all artwork →</Link>
+            <Link href="/shop">Shop all →</Link>
           </div>
           <FreshStudioProducts />
         </section>
 
-        <CustomerStories />
+        <nav className="gift-budgets container" aria-label="Shop gifts by budget">
+          <h2>Gifts by budget</h2>
+          <div>
+            {[499, 999, 1499].map(limit => <Link key={limit} href={'/shop/?maxPrice=' + limit + '#shop-products'}>Up to ₹{limit.toLocaleString('en-IN')}</Link>)}
+            <Link href="/gifts/#gift-finder">Build a gift</Link>
+            <Link href="/personalised/">Custom gifts</Link>
+          </div>
+        </nav>
+        <HomeDiscovery />
 
         <section className="home-artist" aria-labelledby="meet-deepti-home">
           <img src="/images/deepti_portrait.jpg" alt="Artist Deepti J. Shah" loading="lazy" />
           <div>
             <span>Meet the artist</span>
             <h2 id="meet-deepti-home">Creativity that communicates beyond words.</h2>
-            <p>Every Artzy creation begins with Deepti&apos;s eye for colour, emotion and everyday beauty. Her journey as a deaf visual artist has shaped a studio where creativity communicates beyond words.</p>
+            <p>Deepti J. Shah leads a deaf artist team in Kothrud, Pune. From the first sketch to the final brushstroke, they turn everyday objects into personal gifts.</p>
             <Link href="/about/">Meet Deepti and the studio <span aria-hidden="true">→</span></Link>
           </div>
         </section>
 
+        <HomeGiftHamper />
+        <CustomerStories />
         <StudioSignature />
 
         {ARTZY_AI_ENABLED && <section className="section container home-muse">

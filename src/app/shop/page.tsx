@@ -8,7 +8,7 @@ import Link from 'next/link';
 
 export const metadata = {
   title: 'Shop Art & Gifts | Artzy\'s Studio',
-  description: 'Explore the full portfolio of Deepti J. Shah\'s original paintings, resin art, and bespoke gifts.',
+  description: 'Shop handmade gifts in Pune, hand-painted mirrors, wall hangings and table décor by Deepti J. Shah and her team.',
   alternates: { canonical: '/shop/' },
 };
 
@@ -23,8 +23,7 @@ export default async function ShopPage() {
     <>
       <Header />
       <main className="shop-page" style={{ minHeight: '80vh' }}>
-        <section className="shop-intro"><span>Available from the studio</span><h1>Handmade art,<br/><em>ready to discover.</em></h1><p>Browse only real products published by Artzy’s Studio. Filter by category, price, room and occasion, then open any piece for stock, dimensions and delivery information.</p><div><a href="#shop-products">Browse products</a><Link href="/personalised">Need something custom?</Link></div></section>
-        <div id="shop-products" className="shop-anchor"/>
+        <section className="shop-intro"><span>Available from the studio</span><h1>Handmade art,<br/><em>ready to discover.</em></h1><p>Explore hand-painted décor and gifts from our Pune studio. Choose a category or set your budget.</p><div><a href="#shop-products">Browse products</a><Link href="/personalised">Need something custom?</Link></div></section>
         <ShopClient initialProducts={products} legacyProductRoutes={legacyProductRoutes} />
       </main>
       <Footer />

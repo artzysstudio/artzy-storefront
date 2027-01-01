@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
+import { categorySlug } from '@/lib/catalogue-categories';
 import { notFound } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import ProductPageClient from '@/components/ProductPageClient';
 import erpProducts from '@/data/erp-products.json';
 import { findProductBySlug, productPath, productSlug, storefrontCategoryLabel } from '@/lib/product-routing';
-import { isStorefrontInventoryProduct, normalizeStorefrontProduct, type Product } from '@/lib/api';
+import { isPublishedProduct, normalizeStorefrontProduct, type Product } from '@/lib/api';
 import { buildProductOffers } from '@/lib/product-structured-data';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.artzysstudio.in';
-const products = (erpProducts as Product[]).map(normalizeStorefrontProduct).filter(isStorefrontInventoryProduct);
+const products = (erpProducts as Product[]).map(normalizeStorefrontProduct).filter(isPublishedProduct);
 
 function productMetadata(product: Product) {
   const baseTitle = product.seo?.title || product.name;
@@ -64,11 +65,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const product = findProductBySlug(products, (await params).slug);
   if (!product) notFound();
   const canonical = new URL(productPath(product), siteUrl).href;
-  const categoryQuery = product.category
-    .toLowerCase()
-    .replace(/&/g, 'and')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+  const categoryQuery = categorySlug(product.category);
   const { description } = productMetadata(product);
   const productSchema = {
     '@context': 'https://schema.org',
@@ -87,7 +84,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
       { '@type': 'ListItem', position: 2, name: 'Shop', item: `${siteUrl}/shop/` },
-      { '@type': 'ListItem', position: 3, name: storefrontCategoryLabel(product.category), item: `${siteUrl}/shop/?category=${categoryQuery}` },
+      { '@type': 'ListItem', position: 3, name: storefrontCategoryLabel(product.category, product.name), item: `${siteUrl}/shop/?category=${categoryQuery}` },
       { '@type': 'ListItem', position: 4, name: product.name, item: canonical },
     ],
   };
@@ -96,7 +93,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     <Header />
     <main className="product-page">
       <nav className="product-breadcrumbs container" aria-label="Breadcrumb">
-        <a href="/">Home</a><span aria-hidden="true">/</span><a href="/shop/">Shop</a><span aria-hidden="true">/</span><span>{storefrontCategoryLabel(product.category)}</span>
+        <a href="/">Home</a><span aria-hidden="true">/</span><a href="/shop/">Shop</a><span aria-hidden="true">/</span><a href={`/shop/?category=${categoryQuery}#shop-products`}>{storefrontCategoryLabel(product.category, product.name)}</a>
       </nav>
       <ProductPageClient initialProduct={product} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema).replace(/</g, '\\u003c') }} />

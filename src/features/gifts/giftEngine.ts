@@ -171,7 +171,15 @@ export function recommendGifts(products: Product[], intent: GiftIntent, packagin
     return true;
   }).sort((a, b) => relevance(b, intent) - relevance(a, intent) || priceOf(a) - priceOf(b));
 
-  const pool = feasible.slice(0, 28);
+  // Variants and repeated ERP titles should not crowd out other kinds of gifts.
+  const family = (item: GiftCandidateProduct) => normalise(item.product.name.replace(/\s*(?:– Design \d+|\(\d+\))$/i, ''));
+  const families = new Set<string>();
+  const pool = feasible.filter(item => {
+    const key = family(item);
+    if (families.has(key)) return false;
+    families.add(key);
+    return true;
+  }).slice(0, 28);
   const combos: Array<{ items: GiftCandidateProduct[]; score: number; unitTotal: number }> = [];
   for (const item of pool) combos.push({ items: [item], score: relevance(item, intent), unitTotal: priceOf(item) });
   if (intent.quantity === 1) {
@@ -187,12 +195,23 @@ export function recommendGifts(products: Product[], intent: GiftIntent, packagin
     }
   }
 
-  const byMatch = [...combos].sort((a, b) => b.score - a.score || b.unitTotal - a.unitTotal);
-  const byValue = [...combos].sort((a, b) => b.unitTotal - a.unitTotal || b.score - a.score);
-  const bySpecial = [...combos].sort((a, b) => b.items.length - a.items.length || b.score - a.score || b.unitTotal - a.unitTotal);
+  // Prefer related pieces and studio pairings over simply spending the full budget.
+  for (const combo of combos) {
+    const { items } = combo;
+    const paired = items.some(a => items.some(b => a !== b && a.product.recommendedPairings?.includes(b.product.id)));
+    const cohesive = items.length > 1 && items.every(item => item.product.category === items[0].product.category);
+    combo.score = combo.score / items.length + (paired ? 15 : cohesive ? 8 : 0);
+  }
+  const byMatch = [...combos].sort((a, b) => b.score - a.score || a.unitTotal - b.unitTotal);
+  const best = byMatch[0];
+  const overlaps = (combo: typeof combos[number], other?: typeof combo) =>
+    combo.items.some(item => other?.items.includes(item));
+  const byValue = [...combos].sort((a, b) => a.unitTotal - b.unitTotal || b.score - a.score);
+  const value = byValue.find(combo => !overlaps(combo, best)) || byValue.find(combo => combo !== best);
+  const alternatives = byMatch.filter(combo => combo !== best && combo !== value);
+  const special = alternatives.find(combo => !overlaps(combo, best) && !overlaps(combo, value)) || alternatives[0];
   const chosen: Array<[GiftRecommendationKind, typeof combos[number] | undefined]> = [
-    ['best-match', byMatch[0]], ['best-value', byValue.find((combo) => combo.items.map((item) => item.product.id).join() !== byMatch[0]?.items.map((item) => item.product.id).join()) || byValue[0]],
-    ['something-special', bySpecial.find((combo) => ![byMatch[0], byValue[0]].includes(combo)) || bySpecial[0]],
+    ['best-match', best], ['best-value', value], ['something-special', special],
   ];
   const seen = new Set<string>();
   const recommendations = chosen.flatMap(([kind, combo]) => {
@@ -203,7 +222,7 @@ export function recommendGifts(products: Product[], intent: GiftIntent, packagin
     return [buildRecommendation(kind, combo.items, intent, packaging, combo.score)];
   });
   for (const recommendation of recommendations) {
-    recommendation.additions = feasible.filter((candidate) => !recommendation.items.some((item) => item.product.id === candidate.product.id) && priceOf(candidate) * intent.quantity <= recommendation.pricing.remaining).slice(0, 3);
+    recommendation.additions = pool.filter((candidate) => !recommendation.items.some((item) => item.product.id === candidate.product.id) && priceOf(candidate) * intent.quantity <= recommendation.pricing.remaining).slice(0, 3);
   }
 
   const relaxations: GiftRecommendationResult['relaxations'] = [];

@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FormEvent, KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
@@ -138,6 +139,14 @@ export default function ArtzyMuseFloater() {
   const [messages, setMessages] = useState<MuseMessage[]>([{ id: 1, role: "assistant", text: greetings.en }]);
   const nextId = useRef(2);
   const previousPath = useRef(pathname);
+  const [mobileSlot, setMobileSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const compact = window.matchMedia("(max-width: 1024px)");
+    const sync = () => setMobileSlot(compact.matches ? document.getElementById("mobile-muse-slot") : null);
+    sync();
+    compact.addEventListener("change", sync);
+    return () => compact.removeEventListener("change", sync);
+  }, [pathname]);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const conversationRef = useRef<HTMLDivElement>(null);
@@ -275,8 +284,9 @@ export default function ArtzyMuseFloater() {
   const resizeComposer = (value: string) => { setQuestion(value); const textarea = textareaRef.current; if (textarea) { textarea.style.height = "auto"; textarea.style.height = `${Math.min(textarea.scrollHeight, 96)}px`; } };
   const hasStarted = messages.some((message) => message.role === "customer");
 
+  const trigger = <button ref={triggerRef} className={`muse-floater${isOpen ? " open" : ""}`} type="button" aria-label="Ask Artzy Muse" aria-expanded={isOpen} aria-controls="artzy-muse-guide" onClick={() => isOpen ? closeMuse() : setIsOpen(true)}><span className="muse-floater-mark" aria-hidden="true"><MuseMark /></span><span className="muse-floater-copy"><strong>Ask Artzy Muse</strong><small>Your studio guide</small></span></button>;
   return <>
-    <button ref={triggerRef} className={`muse-floater${isOpen ? " open" : ""}`} type="button" aria-label="Ask Artzy Muse" aria-expanded={isOpen} aria-controls="artzy-muse-guide" onClick={() => isOpen ? closeMuse() : setIsOpen(true)}><span className="muse-floater-mark" aria-hidden="true"><MuseMark /></span><span className="muse-floater-copy"><strong>Ask Artzy Muse</strong><small>Your studio guide</small></span></button>
+    {mobileSlot ? createPortal(trigger, mobileSlot) : trigger}
     <div className={`muse-guide-shell${isOpen ? " open" : ""}`} aria-hidden={!isOpen}>
       <button className="muse-guide-backdrop" type="button" aria-label="Close Artzy Muse" onClick={closeMuse} />
       <aside ref={dialogRef} id="artzy-muse-guide" className={`muse-guide muse-chat${isExpanded ? " is-expanded" : ""}${hasStarted ? " has-conversation" : ""}`} role="dialog" aria-modal="true" aria-labelledby="muse-guide-title">

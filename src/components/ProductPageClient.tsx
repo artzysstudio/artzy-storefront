@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { Product } from '@/lib/api';
-import { isStorefrontInventoryProduct, normalizeStorefrontProduct } from '@/lib/api';
+import { isPublishedProduct, isStorefrontInventoryProduct, normalizeStorefrontProduct } from '@/lib/api';
 import ProductDetailModal from '@/components/ProductDetailModal';
 
 export default function ProductPageClient({ initialProduct }: { initialProduct: Product }) {
@@ -24,14 +24,14 @@ export default function ProductPageClient({ initialProduct }: { initialProduct: 
         const records = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : Array.isArray(payload?.products) ? payload.products : [];
         const match = records
           .map(normalizeStorefrontProduct)
-          .find((candidate: Product) => candidate.id === initialProduct.id && isStorefrontInventoryProduct(candidate));
+          .find((candidate: Product) => candidate.id === initialProduct.id && isPublishedProduct(candidate));
         if (!match) {
           setStatus('This piece is not currently available in the live studio catalogue.');
           return;
         }
-        setProduct(match);
+        setProduct(isStorefrontInventoryProduct(match) ? match : { ...match, isSoldOut: true });
         setCommerceReady(true);
-        setStatus('Price, options and availability checked against the live studio catalogue.');
+        setStatus(isStorefrontInventoryProduct(match) ? '' : 'This piece is sold out. Ask the studio about a similar piece.');
       } catch (error) {
         if (!(error instanceof DOMException && error.name === 'AbortError')) {
           setStatus('Live availability could not be checked. Ordering is paused for this piece.');

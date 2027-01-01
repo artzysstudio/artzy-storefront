@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 const paths = [
-  { title: 'Shop studio pieces', copy: 'Browse real, available hand-painted décor, useful art and gifts from the studio.', href: '/shop/', image: '/images/homepage-handmade-hero.webp', label: 'Ready to shop' },
+  { title: 'Shop studio pieces', copy: 'Discover hand-painted décor, desk accessories and gifts.', href: '/shop/', image: '/images/homepage-handmade-hero.webp', label: 'Ready to shop' },
   { title: 'Gifts & hampers', copy: 'Choose by person, occasion and budget, or build a thoughtful Artzy hamper.', href: '/gifts/', image: '/images/gift-packages-hero.webp', label: 'For someone special', featured: true },
   { title: 'Original art', copy: 'Discover original paintings and artist-led wall pieces for home and workspaces.', href: '/original-art/', image: '/assets/painting_1.png', label: 'One-of-one work' },
   { title: 'Name plates', copy: 'Explore Indian motifs, shapes and finishes, then prepare your own name-plate brief.', href: '/name-plates/', image: '/images/name-plates-hero-v2.webp', label: 'Make an entrance' },
@@ -15,7 +15,7 @@ const paths = [
 
 export default function HomeDiscovery() {
   return <section id="shop-by-category" className="home-discovery" aria-labelledby="home-discovery-title">
-    <header className="home-discovery__heading"><div><span>Choose what interests you</span><h2 id="home-discovery-title">Find your way into the studio.</h2></div><p>Shop something ready, make it personal, plan a gift or begin with an idea. Every path tells you clearly what happens next.</p></header>
+    <header className="home-discovery__heading"><div><span>Explore Artzy’s Studio</span><h2 id="home-discovery-title">Shop by category</h2></div><p>Choose a finished piece or work with our artists on something personal.</p></header>
     <div className="home-discovery__grid">
       {paths.map((path) => <Link className={`home-path${path.featured ? ' home-path--featured' : ''}`} href={path.href} key={path.title}>
         <div className="home-path__image"><Image src={path.image} alt="" fill sizes={path.featured ? '(max-width: 720px) 88vw, 44vw' : '(max-width: 720px) 72vw, 24vw'} /></div>
@@ -32,6 +32,5 @@ export default function HomeDiscovery() {
         </div>
       </aside>
     </div>
-    <p className="home-discovery__hint">Swipe to explore more studio paths on mobile.</p>
   </section>;
 }

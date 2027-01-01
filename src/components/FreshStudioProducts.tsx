@@ -5,14 +5,10 @@ import ProductCard from '@/components/ProductCard';
 import { isStorefrontInventoryProduct, normalizeStorefrontProduct, type Product } from '@/lib/api';
 
 const priorities = [
-  'Handpainted Wooden Mirror Frame',
-  'Handpainted Wooden Medium Size Sarswati Frame',
-  'Handpainted Candle Tealight Holder Set Of 2',
   'Bamboo Pen Stand',
-  'Cozy Tea Time Essentials',
-  'Hand-painted Spoon Stand of 3',
-  'Hand-painted Wooden Key Holder Cabinet',
-  'Wooden Hand-painted Warli design Round wall hager',
+  'Hand-Painted Warli Round Wall Hanging',
+  'Lotus Elegance Wall Hanger',
+  'Pink Mughal Frame',
 ];
 
 function chooseFreshProducts(records: Product[]): Product[] {
@@ -24,11 +20,11 @@ function chooseFreshProducts(records: Product[]): Product[] {
     if (match) chosen.push(match);
   }
   for (const product of available) {
-    if (chosen.length >= 8) break;
+    if (chosen.length >= 4) break;
     if (!chosen.some((item) => item.id === product.id)) chosen.push(product);
   }
 
-  return chosen.slice(0, 8);
+  return chosen.slice(0, 4);
 }
 
 export default function FreshStudioProducts() {

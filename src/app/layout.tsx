@@ -16,7 +16,7 @@ const criticalShellCss = `
   .store-announcement{min-height:33px;display:flex;align-items:center;justify-content:center;gap:9px;padding:7px 16px;background:#f3eee7;border-bottom:1px solid #e4d8ce;color:#4b3a32;font-size:.7rem;letter-spacing:.06em;text-align:center;text-transform:uppercase}
   .store-announcement em{color:#b25156}
   .store-header{position:sticky;top:0;z-index:1000;background:#fffcf8;border-bottom:1px solid #eadfd6}
-  .store-header__inner{width:min(1500px,100%);height:92px;margin:auto;padding:0 clamp(16px,3vw,44px);display:grid;grid-template-columns:166px 1fr auto;align-items:center;gap:18px}
+  .store-header__inner{width:min(1500px,100%);height:92px;margin:auto;padding:0 clamp(16px,3vw,44px);display:grid;grid-template-columns:max-content 1fr auto;align-items:center;gap:18px}
   .store-brand{width:max-content;display:grid;justify-items:center;color:#a74d52;text-decoration:none}
   .store-brand img{display:block;width:78px;height:72px;object-fit:contain}
   .store-brand span{margin-top:-4px;font-size:.56rem;letter-spacing:.16em;text-transform:uppercase}
@@ -34,7 +34,7 @@ const criticalShellCss = `
   .muse-floater-mark svg{display:block;width:34px;height:34px}
   .muse-floater-copy{display:grid;text-align:left;line-height:1.05}
   .muse-guide-shell:not(.open){display:none}
-  @media(max-width:900px){.store-announcement{font-size:.58rem}.store-header__inner{height:76px;grid-template-columns:1fr auto;padding-inline:14px}.store-brand{justify-items:start}.store-brand img{width:67px;height:56px}.store-brand span{font-size:.49rem}.desktop-nav,.desktop-account{display:none}.menu-toggle{display:block}.store-utilities{gap:3px}.utility-icon,.menu-toggle{width:44px;height:44px}.muse-floater{right:12px;bottom:12px;width:54px;min-width:54px;height:54px;min-height:54px;padding:3px;border-radius:50%}.muse-floater-copy{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+  @media(max-width:1024px){.store-announcement{font-size:.58rem}.store-header__inner{height:76px;grid-template-columns:1fr auto;padding-inline:14px}.store-brand{justify-items:start}.store-brand img{width:67px;height:56px}.store-brand span{font-size:.49rem}.desktop-nav,.desktop-account{display:none}.menu-toggle{display:block}.store-utilities{gap:3px}.utility-icon,.menu-toggle{width:44px;height:44px}.muse-floater{right:12px;bottom:12px;width:54px;min-width:54px;height:54px;min-height:54px;padding:3px;border-radius:50%}.muse-floater-copy{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
   @media(max-width:430px){.store-announcement em,.store-announcement span{display:none}.ask-studio{padding:7px 10px}}
 `;
 

@@ -6,8 +6,8 @@ import { api, isStorefrontInventoryProduct } from '@/lib/api';
 import CreativeConceptBuilder from '@/components/CreativeConceptBuilder';
 
 export const metadata = {
-  title: "Gift Concierge | Personalised, Occasion & Corporate Gifts | Artzy's Studio",
-  description: "Build an artistic gift plan for weddings, birthdays, housewarmings, festivals, employees and clients using real Artzy's Studio inventory.",
+  title: "Personalised Gifts in Pune | Gift Concierge | Artzy's Studio",
+  description: "Find handmade housewarming gifts, wedding keepsakes and birthday presents from our Pune studio. Choose a recipient and budget to see available pieces.",
   alternates: { canonical: '/gifts/' },
 };
 
