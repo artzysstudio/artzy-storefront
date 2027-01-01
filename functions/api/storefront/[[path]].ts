@@ -32,6 +32,22 @@ export const onRequest = async (context: RouteContext) => {
   const route = routeName(context);
   const method = context.request.method.toUpperCase();
 
+  // Branch previews have no private ERP binding. Read only the same public
+  // catalogue as an anonymous visitor, never forwarding cookies or parameters.
+  if (!context.env.ERP_API_TOKEN && method === "GET" &&
+      ["products", "categories", "gift-hampers"].includes(route) &&
+      new URL(context.request.url).hostname.endsWith(".artzy-storefront.pages.dev")) {
+    try {
+      const response = await fetch(CANONICAL_STOREFRONT_ORIGIN + "/api/storefront/" + route, {
+        headers: { accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(8000),
+      });
+      if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
+        return new Response(response.body, { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+      }
+    } catch { /* Return the same unavailable response for network errors. */ }
+    return json({ success: false, error: "The public catalogue is unavailable." }, 503);
+  }
+
   if (route === "status" && method === "GET") {
     const configured = Boolean(context.env.ERP_API_BASE_URL && context.env.ERP_API_TOKEN);
     if (!configured) {

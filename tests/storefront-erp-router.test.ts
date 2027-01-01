@@ -16,6 +16,26 @@ function context(path: string) {
   };
 }
 
+test('unconfigured branch previews can read only anonymous public catalogue data', async () => {
+  const previous = globalThis.fetch;
+  const requests: string[] = [];
+  globalThis.fetch = async (input, init) => {
+    requests.push(String(input));
+    assert.deepEqual([...new Headers(init?.headers).keys()], ['accept']);
+    return Response.json([]);
+  };
+  try {
+    const route = { ...context('products'), env: {} };
+    const origin = 'https://qa.artzy-storefront.pages.dev';
+    const request = new Request(origin + '/api/storefront/products?private=1', { headers: { cookie: 'private', 'x-customer-token': 'private' } });
+    assert.equal((await onRequest({ ...route, request })).status, 200);
+    assert.equal((await onRequest(route)).status, 503);
+    assert.equal((await onRequest({ ...route, params: { path: ['status'] }, request })).status, 503);
+    assert.equal((await onRequest({ ...route, request: new Request(origin + '/api/storefront/products', { method: 'POST' }) })).ok, false);
+    assert.deepEqual(requests, ['https://www.artzysstudio.in/api/storefront/products']);
+  } finally { globalThis.fetch = previous; }
+});
+
 test('status checks the live ERP health endpoint', { concurrency: false }, async () => {
   const originalFetch = globalThis.fetch;
   let requestedUrl = '';
