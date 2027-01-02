@@ -22,3 +22,7 @@ for (const versions of Object.values(sources)) {
   for (const file of versions) assert.ok(statSync('out' + file.src).size > 0);
 }
 console.log('Compressed first page CSS', size, 'bytes. Verified responsive image sets', Object.keys(sources).length);
+
+const shop = readFileSync('out/shop/index.html', 'utf8');
+assert.ok(shop.includes('class="shop-toolbar"') && shop.includes('aria-label="Loading the studio collection"'),
+  'Render the shop toolbar and reserve grid space before live stock arrives');

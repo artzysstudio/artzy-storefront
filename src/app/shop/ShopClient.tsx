@@ -18,7 +18,25 @@ const EMPTY_LEGACY_ROUTES: Array<{ id: string; path: string }> = [];
 
 const slugify = categorySlug;
 
-function ShopContent({
+// Only the URL observer needs the browser. The toolbar and grid can be
+// rendered in the static export without embedding stock or prices.
+function FilterQuery({ onChange }: { onChange: (query: string) => void }) {
+  const query = useSearchParams().toString();
+  useEffect(() => onChange(query), [query, onChange]);
+  return null;
+}
+
+function CollectionLoading() {
+  return <div className="product-grid" role="status" aria-label="Loading the studio collection">
+    {[1, 2, 3, 4, 5, 6].map(key => (
+      <div key={key} aria-hidden="true" style={{ paddingBottom: 158 }}>
+        <div className="product-image-wrapper" style={{ background: '#f4eee7' }} />
+      </div>
+    ))}
+  </div>;
+}
+
+export default function ShopClient({
   initialProducts,
   categoryScope = EMPTY_CATEGORY_SCOPE,
   emptyExperience,
@@ -32,7 +50,7 @@ function ShopContent({
   const { products: catalogue, status, retry } = useLiveCatalogue(initialProducts);
   const products = useMemo(() => catalogue.filter(product => categoryScope.length === 0 || categoryScope.some(scope => slugify(product.category).includes(slugify(scope)))), [catalogue, categoryScope]);
   const [filtersReady, setFiltersReady] = useState(false);
-  const query = useSearchParams().toString();
+  const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedOccasion, setSelectedOccasion] = useState('');
   const [selectedRoom, setSelectedRoom] = useState('');
@@ -258,7 +276,8 @@ function ShopContent({
   );
 
   return (
-    <div className={`shop-shell container${products.length === 0 ? ' shop-shell--empty' : ''}`}>
+    <div className={`shop-shell container${status !== 'loading' && products.length === 0 ? ' shop-shell--empty' : ''}`}>
+      <Suspense fallback={null}><FilterQuery onChange={setQuery} /></Suspense>
       {status === 'ready' && products.length === 0 && emptyExperience === 'original-art' ? <section id="shop-products" className="original-art-empty" aria-labelledby="original-art-empty-title">
         <span>From the studio</span>
         <h2 id="original-art-empty-title">Let’s make a piece for your space.</h2>
@@ -327,7 +346,7 @@ function ShopContent({
       <div className="shop-layout">
         <aside className="shop-filters desktop-filters">{filterPanel('desktop')}</aside>
         <section className="shop-results" aria-live="polite">
-          {status === 'loading' && !products.length ? <p role="status">Loading the studio collection…</p> : status === 'error' && !products.length ? <div className="empty-results"><h2>We couldn’t load the collection</h2><p>Please try again to check current availability.</p><button className="btn" onClick={retry}>Try again</button></div> : filteredProducts.length > 0 ? (
+          {status === 'loading' && !products.length ? <CollectionLoading /> : status === 'error' && !products.length ? <div className="empty-results"><h2>We couldn’t load the collection</h2><p>Please try again to check current availability.</p><button className="btn" onClick={retry}>Try again</button></div> : filteredProducts.length > 0 ? (
             <>
               <div className="product-grid">
                 {visibleProducts.map((product) => <ProductCard key={product.id} product={product} budget={priceLimit} />)}
@@ -394,8 +413,4 @@ function ShopContent({
       </button>
     </div>
   );
-}
-
-export default function ShopClient(props: React.ComponentProps<typeof ShopContent>) {
-  return <Suspense fallback={<p role="status">Loading the studio collection…</p>}><ShopContent {...props} /></Suspense>;
 }
