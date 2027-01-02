@@ -36,7 +36,6 @@ body .muse-quick-questions a{display:flex;align-items:center;justify-content:cen
 body .muse-shortcuts a:hover,.muse-quick-questions a:focus-visible{background:#f2dfd8}
 @media(max-width:800px){
   body .digital-wizard:not(.show-creative-bar) .digital-mobile-bar,body .plate-builder:not(.show-creative-bar) .plate-mobile-bar{display:none!important}
-  .show-creative-bar:has(.digital-mobile-bar) .digital-wizard__nav button:last-child:not(:first-child),.show-creative-bar:has(.plate-mobile-bar) .plate-builder__nav button:last-child:not(:first-child){display:none}
   .creative-versions{padding:14px;margin:22px auto;display:block}
   .creative-versions .version-list{margin-top:15px;gap:6px}
   .caricature-ai .caricature-ai__sample-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

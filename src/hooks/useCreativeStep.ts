@@ -36,17 +36,23 @@ export function useCreativeStep(id: string, step: number, question: string) {
     const controls = root.querySelector('.plate-builder__controls,.digital-wizard__controls');
     const bar = root.querySelector('.digital-mobile-bar,.plate-mobile-bar');
     if (!controls || !bar) return;
+    const nav = controls.querySelector('.plate-builder__nav,.digital-wizard__nav');
     const update = () => {
       const box = controls.getBoundingClientRect();
-      const active = box.top < innerHeight - 110 && box.bottom > 130 && !controls.querySelector('input:focus,textarea:focus');
+      // Never remove an in-flow button between the input blur and its click.
+      const belowFold = (nav || controls).getBoundingClientRect().bottom > innerHeight;
+      const active = box.top < innerHeight - 110 && belowFold && !controls.querySelector('input:focus,textarea:focus');
       root.classList.toggle('show-creative-bar', active);
     };
+    const resize = new ResizeObserver(update);
+    resize.observe(controls);
     update();
     window.addEventListener('scroll', update, {passive: true});
     window.addEventListener('resize', update);
     controls.addEventListener('focusin', update);
     controls.addEventListener('focusout', update);
     return () => {
+      resize.disconnect();
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
       controls.removeEventListener('focusin', update);
