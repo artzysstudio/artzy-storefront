@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { createConsent, createCreativeJob, deleteCreativeAsset, uploadReference, waitForCreativeJob, type CreativeJobRequest, type CreativeState, type CreativeTool } from '@/lib/artzyai';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { revealCreative } from '@/hooks/useCreativeStep';
+import { previewAllowance, selectedVersion, versionHistory, type ConceptVersion } from '@/lib/creative-versions';
+import { getCreativeUsage, createConsent, createCreativeJob, deleteCreativeAsset, uploadReference, waitForCreativeJob, type CreativeJobRequest, type CreativeState, type CreativeTool } from '@/lib/artzyai';
 
 type Variant = 'personalised' | 'caricature' | 'namePlate' | 'digitalArt' | 'gift' | 'artzyWorld';
 type Props = {
@@ -20,6 +22,7 @@ type Props = {
   studioMessage: string;
   maxGenerations?: number;
   quotaKey?: string;
+  onSelection?: (version: ConceptVersion | null) => void;
 };
 
 const toolByVariant: Record<Variant, CreativeTool> = { personalised: 'custom_art', caricature: 'caricature', namePlate: 'name_plate', digitalArt: 'digital_art', gift: 'gift', artzyWorld: 'room_art' };
@@ -31,15 +34,45 @@ function approvedStyle(variant: Variant, style: string): string {
   return tokens.find(token => lowered.includes(token)) || approvedFallback[variant];
 }
 
-export default function ArtzyAICreativeTool({ variant, title, purpose, style, palette, exactText = '', secondaryText = '', aspectRatio = '1:1', enabled = true, disabledHint = 'Complete the choices above first.', referenceFiles = [], referenceConsent = false, studioMessage, maxGenerations, quotaKey }: Props) {
+export default function ArtzyAICreativeTool({ variant, title, purpose, style, palette, exactText = '', secondaryText = '', aspectRatio = '1:1', enabled = true, disabledHint = 'Complete the choices above first.', referenceFiles = [], referenceConsent = false, studioMessage, maxGenerations, quotaKey, onSelection }: Props) {
   const [state, setState] = useState<CreativeState>('introduction');
   const [progress, setProgress] = useState('');
-  const [previewUrl, setPreviewUrl] = useState('');
-  const [assetId, setAssetId] = useState('');
+
+  const [history, setHistory] = useState<ConceptVersion[]>([]);
+  const [selectedId, setSelectedId] = useState('');
+  const [allowance, setAllowance] = useState<number | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [removing, setRemoving] = useState(false);
   const [error, setError] = useState('');
   const [generationCount, setGenerationCount] = useState(0);
-  const storageKey = quotaKey ? `artzyai-preview-count:${quotaKey}` : '';
-  const remaining = typeof maxGenerations === 'number' ? Math.max(0, maxGenerations - generationCount) : null;
+  const pending = useRef(false);
+  const serial = useRef(0);
+  const results = useRef<HTMLDivElement>(null);
+  const tool = toolByVariant[variant];
+  const storageKey = quotaKey ? 'artzyai-preview-count:' + quotaKey : '';
+  const localLimit = typeof maxGenerations === 'number' ? Math.max(0, maxGenerations - generationCount) : null;
+  const remaining = previewAllowance(localLimit, allowance);
+  const busy = state === 'generating' || removing;
+  const key = JSON.stringify([purpose, style, palette, exactText, secondaryText, aspectRatio,
+    referenceFiles.map(file => [file.name, file.size, file.lastModified]), referenceConsent]);
+  const selected = selectedVersion(history, selectedId, key);
+  const refresh = useCallback(async () => {
+    try {
+      const usage = await getCreativeUsage();
+      const guest = !localStorage.getItem('artzy_customer_access_token');
+      if (guest && typeof usage.guestPreviewsRemaining === 'number') setAllowance(usage.guestPreviewsRemaining);
+      else setAllowance(null);
+    } catch { /* The service enforces its limits even if usage is unavailable. */ }
+    finally { setChecking(false); }
+  }, []);
+  useEffect(() => {
+    if (enabled) void refresh();
+  }, [enabled, refresh]);
+  useEffect(() => {
+    const assetId = selected?.assetId || null;
+    window.dispatchEvent(new CustomEvent('artzy:concept-asset', { detail: { tool, assetId } }));
+    onSelection?.(selected || null);
+  }, [selected, tool, onSelection]);
 
   useEffect(() => {
     if (!storageKey) return;
@@ -48,8 +81,10 @@ export default function ArtzyAICreativeTool({ variant, title, purpose, style, pa
   }, [maxGenerations, storageKey]);
 
   async function generate() {
-    if (!enabled || remaining === 0) return;
-    setState('generating'); setError(''); setPreviewUrl('');
+    if (!enabled || remaining === 0 || pending.current || busy || checking) return;
+    pending.current = true;
+    let outOfCredits = false;
+    setState('generating'); setProgress('Preparing your preview'); setError('');
     try {
       if (referenceFiles.length && !referenceConsent) throw new Error('Confirm reference-image processing consent before generating.');
       let consentId: string | undefined;
@@ -63,7 +98,16 @@ export default function ArtzyAICreativeTool({ variant, title, purpose, style, pa
       const completed = await waitForCreativeJob(queued.jobId, setProgress);
       if (completed.status === 'moderation_blocked') { setState('moderation_blocked'); setError(completed.customerMessage); return; }
       if (completed.status !== 'completed' || !completed.previewUrl || !completed.assetId) throw new Error(completed.customerMessage || 'The preview could not be created.');
-      setPreviewUrl(completed.previewUrl); setAssetId(completed.assetId); setState('completed');
+      const next = {
+        assetId: completed.assetId, previewUrl: completed.previewUrl, number: ++serial.current,
+        primary: exactText, secondary: secondaryText, style, key, palette,
+      };
+      setHistory(current => versionHistory(current, next));
+      setSelectedId(next.assetId);
+      setState('completed');
+      setAllowance(count => count === null ? null : Math.max(0, count - 1));
+      requestAnimationFrame(() => revealCreative(results.current));
+
       if (typeof maxGenerations === 'number') {
         setGenerationCount(current => {
           const next = Math.min(maxGenerations, current + 1);
@@ -71,35 +115,94 @@ export default function ArtzyAICreativeTool({ variant, title, purpose, style, pa
           return next;
         });
       }
-      window.dispatchEvent(new CustomEvent('artzy:concept-asset', { detail: { tool: toolByVariant[variant], assetId: completed.assetId } }));
     } catch (reason) {
       const typed = reason as Error & { category?: string };
       setState(typed.category === 'credits_unavailable' ? 'credits_unavailable' : 'failed');
       setError(typed.message);
+      outOfCredits = typed.category === 'credits_unavailable';
+    } finally {
+      if (outOfCredits) setAllowance(0);
+      else await refresh();
+      pending.current = false;
     }
   }
 
-  async function remove() {
-    if (assetId) await deleteCreativeAsset(assetId).catch(() => undefined);
-    setPreviewUrl(''); setAssetId(''); setState('introduction');
-    window.dispatchEvent(new CustomEvent('artzy:concept-asset', { detail: { tool: toolByVariant[variant], assetId: null } }));
+  async function remove(item: ConceptVersion) {
+    if (busy || !window.confirm('Delete version ' + item.number + '? This cannot be undone.')) return;
+    setRemoving(true);
+    try {
+      await deleteCreativeAsset(item.assetId);
+      setHistory(list => list.filter(v => v.assetId !== item.assetId));
+      if (selectedId === item.assetId) setSelectedId('');
+      setError('');
+    } catch { setError('Deletion failed. Your version is still here. Please try again.'); }
+    finally { setRemoving(false); }
   }
 
-  async function share() {
-    if (!previewUrl) return;
-    const response = await fetch(previewUrl);
-    const file = new File([await response.blob()], 'artzyai-concept.jpg', { type: 'image/jpeg' });
-    if (navigator.share && navigator.canShare?.({ files: [file] })) await navigator.share({ title, text: 'ArtzyAI concept—not stock or a production proof.', files: [file] });
-    else { const href = URL.createObjectURL(file); const anchor = document.createElement('a'); anchor.href = href; anchor.download = file.name; anchor.click(); window.setTimeout(() => URL.revokeObjectURL(href), 1000); }
+  async function share(item: ConceptVersion) {
+    try {
+      const response = await fetch(item.previewUrl);
+      if (!response.ok) throw Error();
+      const blob = await response.blob();
+      if (!blob.type.startsWith('image/')) throw Error();
+      const file = new File([blob], 'artzyai-version-' + item.number + '.' + blob.type.split('/')[1].replace('jpeg','jpg'), {type:blob.type});
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ title, text: 'ArtzyAI concept for studio review', files: [file] });
+      else {
+        const href = URL.createObjectURL(file);
+        const anchor = document.createElement('a');
+        anchor.href = href; anchor.download = file.name; anchor.click();
+        window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+      }
+    } catch (reason) {
+      if ((reason as Error).name !== 'AbortError') setError('Unable to save this image. Try again or ask the studio for help.');
+    }
   }
 
-  const whatsapp = `https://wa.me/919158680722?text=${encodeURIComponent(studioMessage.trim())}`;
-  const needsGuidance = remaining === 0 || state === 'credits_unavailable' || state === 'failed';
-  return <section className="artzyai-tool" aria-labelledby={`artzyai-${variant}-title`}>
-    <header className="artzyai-tool__intro"><span>Powered by ArtzyAI</span><h3 id={`artzyai-${variant}-title`}>{title}</h3><p>ArtzyAI helps you imagine the creative direction. Deepti and Artzy’s Studio confirm what can actually be made.</p>{remaining !== null && <strong className="artzyai-tool__quota">{remaining > 0 ? `${remaining} of ${maxGenerations} concept previews available in this session` : 'Five concept previews completed—continue with Studio guidance'}</strong>}<small>AI concept—not stock, completed artwork, Deepti’s final artwork or a production proof.</small></header>
-    <div className="artzyai-tool__stage" aria-live="polite" aria-busy={state === 'generating'}>
-      {!previewUrl && <div className="artzyai-tool__empty"><span aria-hidden="true">✿</span><strong>{state === 'generating' ? progress : remaining === 0 ? 'Your five concept previews are complete' : 'Your imaginative direction appears here'}</strong><p>{state === 'generating' ? 'Please keep this page open while ArtzyAI prepares the concept.' : remaining === 0 ? 'Your choices remain ready for Deepti’s studio to review and develop.' : enabled ? 'Generate one clearly labelled concept from your completed choices.' : disabledHint}</p>{state !== 'generating' && remaining !== 0 && <button type="button" onClick={generate} disabled={!enabled}>Imagine with ArtzyAI</button>}{error && <p className="artzyai-tool__error" role="alert">{error}</p>}{needsGuidance && <a className="artzyai-tool__guidance" href={whatsapp} target="_blank" rel="noreferrer">Ask Artzy Studio to guide this brief</a>}</div>}
-      {previewUrl && <><figure className="artzyai-tool__result"><img src={previewUrl} alt={`ArtzyAI-generated ${variant} concept based on the selected creative direction`}/>{exactText && <div className="artzyai-tool__wording"><strong>{exactText}</strong>{secondaryText && <small>{secondaryText}</small>}</div>}<figcaption>AI concept · not stock · not a production proof</figcaption></figure><div className="artzyai-tool__actions"><button type="button" onClick={share}>Save concept</button><button type="button" onClick={generate} disabled={remaining === 0}>{remaining === null ? 'Try another variation' : remaining > 0 ? `Try another · ${remaining} remaining` : 'Five previews completed'}</button>{variant === 'namePlate' && <a href="#name-plate-live-preview">Compare with live preview</a>}<a href={whatsapp} target="_blank" rel="noreferrer">{remaining === 0 ? 'Ask Studio to develop this concept' : 'Send selected direction for studio review'}</a><button type="button" onClick={remove}>Delete concept</button></div></>}
+  const whatsapp = 'https://wa.me/919158680722?text=' + encodeURIComponent(studioMessage.trim() +
+    (selected ? '\nMy choice is ArtzyAI version ' + selected.number + ' (' + selected.style + '). I will attach the saved image.' : ''));
+  return <section className="artzyai-tool creative-versions" aria-labelledby={'artzyai-' + variant + '-title'}>
+    <header className="artzyai-tool__intro">
+      <span>Artzy Muse · Powered by ArtzyAI</span>
+      <h3 id={'artzyai-' + variant + '-title'}>{title}</h3>
+      <p>Compare ideas here. Your artist will confirm the final design, price and delivery.</p>
+      <small>Save your favourites before leaving this page. {variant === 'namePlate' && 'Lettering is a guide. The artist will confirm spelling before painting.'}</small>
+    </header>
+    <div className="artzyai-tool__stage" aria-busy={busy}>
+      {history.length > 0 && <div className="version-list" ref={results} tabIndex={-1} aria-label="Compare your versions">
+        {history.map(item => <article key={item.assetId} className={item === selected ? 'is-chosen' : ''}>
+          <button type="button" aria-pressed={item === selected} disabled={busy || item.primary !== exactText || item.secondary !== secondaryText}
+            onClick={() => {
+              setHistory(items => items.map(v => v === item ? {...v, key} : v));
+              setSelectedId(item.assetId);
+            }} aria-label={'Choose version ' + item.number}>
+            <figure className="artzyai-tool__result">
+              <img src={item.previewUrl} alt={'ArtzyAI version ' + item.number + ' · ' + item.style}/>
+              {item.primary && <div className="artzyai-tool__wording"><strong>{item.primary}</strong><small>{item.secondary}</small></div>}
+            </figure>
+            <b>Version {item.number} {item === selected ? '✓ Selected' : '· Choose'}</b>
+            <span>{item.style}</span>
+            {(item.primary !== exactText || item.secondary !== secondaryText) && <small>Different wording</small>}
+          </button>
+          <div><button type="button" onClick={() => void share(item)}>Save image</button>
+            <button type="button" disabled={busy} onClick={() => void remove(item)}>Delete</button></div>
+        </article>)}
+      </div>}
+      <div className="version-options">
+        <div role="status" aria-live="polite">
+          {state === 'generating' ? progress + '… Keep this page open.' : !enabled ? disabledHint :
+            checking ? 'Checking your previews…' : remaining === 0 ? 'No previews left. You can still ask the studio for help.' :
+            remaining === null ? 'Your ArtzyAI account allowance applies.' :
+            remaining + (remaining === 1 ? ' preview remaining' : ' previews remaining')}
+        </div>
+        {history.length > 0 && !selected && <small>Choose a version to include it with your current brief, or create a new one.</small>}
+        {error && <p className="artzyai-tool__error" role="alert">{error}</p>}
+        {remaining !== 0 && <button className="creative-action" type="button" disabled={!enabled || busy || checking} onClick={generate}>
+          {state === 'generating' ? 'Creating…' : history.length ? 'Create another version' : 'Imagine with ArtzyAI'}
+        </button>}
+        {variant === 'namePlate' && <a href="#name-plate-live-preview">Check the exact lettering</a>}
+        {selected && <small>Save the image and attach it in WhatsApp. Your brief opens as editable text.</small>}
+        <a href={whatsapp} target="_blank" rel="noreferrer">Ask the studio on WhatsApp</a>
+      </div>
     </div>
   </section>;
 }

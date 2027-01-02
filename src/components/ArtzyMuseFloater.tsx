@@ -12,7 +12,7 @@ type MuseLanguage = "en" | "hi" | "mr";
 type QuickAction = { icon: string; label: string; question: string };
 type PageGuide = { description: string; prompt: string; actions: QuickAction[] };
 
-const conversationStorageKey = "artzy-muse-conversation-v5";
+import { creativePaths, museKey, startLinks, museIntroduction } from '@/lib/creative-guide';
 const voiceStorageKey = "artzy-muse-voice";
 const dismissalStorageKey = "artzy-muse-dismissed";
 
@@ -127,7 +127,26 @@ function MuseMark() {
 }
 
 export default function ArtzyMuseFloater() {
-  const pathname = usePathname();
+  const path = usePathname();
+  return <PageMuse key={path} pathname={path} />;
+}
+
+function PageMuse({ pathname }: { pathname: string }) {
+  const conversationStorageKey = museKey(pathname);
+  const page = pathname.replace(/\/+$/, '');
+  const [stepHint, setStepHint] = useState('');
+  const [restored, setRestored] = useState(false);
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    const refresh = () => setStepHint(document.querySelector<HTMLElement>('[data-muse-step]')?.dataset.museStep || '');
+    refresh();
+    window.addEventListener('artzy:step', refresh);
+    return () => {
+      active.current = false;
+      window.removeEventListener('artzy:step', refresh);
+    };
+  }, []);
   const guide = pageGuide(pathname);
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -138,7 +157,7 @@ export default function ArtzyMuseFloater() {
   const [voiceAvailable, setVoiceAvailable] = useState(true);
   const [messages, setMessages] = useState<MuseMessage[]>([{ id: 1, role: "assistant", text: greetings.en }]);
   const nextId = useRef(2);
-  const previousPath = useRef(pathname);
+
   const [mobileSlot, setMobileSlot] = useState<HTMLElement | null>(null);
   useEffect(() => {
     const compact = window.matchMedia("(max-width: 1024px)");
@@ -178,27 +197,29 @@ export default function ArtzyMuseFloater() {
     setLanguage(selectedLanguage);
     setVoiceAvailable("speechSynthesis" in window);
     setVoiceEnabled(sessionStorage.getItem(voiceStorageKey) === "on" && "speechSynthesis" in window);
+    setMessages([{ id: 1, role: "assistant", text: greetings[selectedLanguage] + ' ' + museIntroduction(pathname, selectedLanguage, guide.prompt) }]);
+    setRestored(true);
     const savedConversation = sessionStorage.getItem(conversationStorageKey);
     if (savedConversation) {
       try {
         const parsed = JSON.parse(savedConversation) as MuseMessage[];
-        if (Array.isArray(parsed) && parsed.length) {
+        if (Array.isArray(parsed) && parsed.some(item => item.role === 'customer')) {
           setMessages(parsed.slice(-12));
           nextId.current = Math.max(...parsed.map((item) => item.id), 1) + 1;
         }
       } catch { /* Start a fresh conversation. */ }
-    } else setMessages([{ id: 1, role: "assistant", text: `${greetings[selectedLanguage]} ${pageGuide(window.location.pathname).prompt}` }]);
+    }
     // Muse is intentionally collapsed by default. Opening is always a
     // customer action, and a dismissal is remembered across visits.
     if (localStorage.getItem(dismissalStorageKey)) setIsOpen(false);
   }, []);
 
-  useEffect(() => { sessionStorage.setItem(conversationStorageKey, JSON.stringify(messages.slice(-12))); }, [messages]);
-  useEffect(() => {
-    if (previousPath.current === pathname) return;
-    previousPath.current = pathname;
-    if (voiceEnabled && isOpen) speak(guide.prompt);
-  }, [guide.prompt, isOpen, pathname, speak, voiceEnabled]);
+  useEffect(() => { if (restored) sessionStorage.setItem(conversationStorageKey, JSON.stringify(messages.slice(-12))); }, [messages, restored, conversationStorageKey]);
+
+
+
+
+
 
   useEffect(() => {
     if (!isOpen) return;
@@ -245,7 +266,7 @@ export default function ArtzyMuseFloater() {
   const changeLanguage = (next: MuseLanguage) => {
     setLanguage(next);
     sessionStorage.setItem("artzy-muse-language", next);
-    setMessages((current) => [...current, { id: nextId.current++, role: "assistant", text: greetings[next] }]);
+    setMessages((current) => [...current, { id: nextId.current++, role: "assistant", text: greetings[next] + ' ' + museIntroduction(pathname, next, guide.prompt) }]);
   };
   const toggleVoice = () => {
     const next = !voiceEnabled;
@@ -273,11 +294,13 @@ export default function ArtzyMuseFloater() {
       });
       const result = await response.json() as { reply?: string; products?: MuseProduct[]; action?: { href?: string; label?: string } };
       if (!response.ok || !result.reply?.trim()) throw new Error("Muse unavailable");
+      if (!active.current) return;
       const reply = result.reply.trim();
       const action = result.action?.href && safeStudioLink(result.action.href) && result.action?.label ? { href: result.action.href, label: result.action.label } : undefined;
       setMessages((current) => [...current, { id: nextId.current++, role: "assistant", text: reply, action, products: Array.isArray(result.products) ? result.products.filter(item => typeof item.name === "string" && typeof item.href === "string" && safeStudioLink(item.href) && Number.isFinite(item.price)).slice(0, 4) : [] }]);
       if (voiceEnabled) speak(reply);
     } catch {
+      if (!active.current) return;
       const fallback = answerQuestion(clean, pathname);
       setMessages((current) => [...current, { id: nextId.current++, role: "assistant", text: "Live Muse is unavailable right now. " + fallback.answer, action: fallback.action }]);
       if (voiceEnabled) speak(fallback.answer);
@@ -296,8 +319,12 @@ export default function ArtzyMuseFloater() {
       <aside ref={dialogRef} id="artzy-muse-guide" className={`muse-guide muse-chat${isExpanded ? " is-expanded" : ""}${hasStarted ? " has-conversation" : ""}`} role="dialog" aria-modal="true" aria-labelledby="muse-guide-title">
         <button className="muse-sheet-handle" type="button" aria-label={isExpanded ? "Return Artzy Muse to compact view" : "Expand Artzy Muse"} aria-pressed={isExpanded} onClick={() => setIsExpanded((value) => !value)}><span /></button>
         <header className="muse-guide-top"><div className="muse-guide-brand"><span className="muse-panel-mark" aria-hidden="true"><MuseMark /></span><div><strong>Artzy Muse</strong><small>Artzy’s Studio assistant</small></div></div><div className="muse-guide-controls"><button className="muse-voice-toggle" type="button" disabled={!voiceAvailable} aria-pressed={voiceEnabled} aria-label={voiceEnabled ? "Turn voice guidance off" : "Turn voice guidance on"} onClick={toggleVoice}>{voiceEnabled ? "Voice on" : "Voice off"}</button><button className="muse-close" type="button" aria-label="Close Artzy Muse" onClick={closeMuse}>×</button></div></header>
-        <div className="muse-chat-intro"><span>ASK · DISCOVER · CREATE</span><h2 id="muse-guide-title">How may I help?</h2><p>{guide.description}</p></div>
-        {!hasStarted && <div className="muse-quick-questions" aria-label="Quick ways Artzy Muse can help on this page">{guide.actions.map((item) => <button type="button" key={item.label} disabled={isThinking} onClick={() => void ask(item.question)}><span aria-hidden="true">{item.icon}</span>{item.label}</button>)}</div>}
+        <div className="muse-chat-intro"><span>Your creative assistant · Powered by ArtzyAI</span><h2 id="muse-guide-title">How may I help?</h2><p>{language === 'en' ? (stepHint || guide.description) : museIntroduction(pathname, language, guide.description) || greetings[language]}</p></div>
+        {!hasStarted && !page ? <div className="muse-quick-questions muse-shortcuts">
+          {creativePaths.map(item => <a key={item.href} href={item.href} onClick={closeMuse}>{item.title}</a>)}
+          <a href="/gifts/#gift-finder" onClick={closeMuse}>Find a gift</a>
+          <a href="/contact/" onClick={closeMuse}>Speak to the studio</a>
+        </div> : !hasStarted && <div className="muse-quick-questions" aria-label="Quick ways Artzy Muse can help on this page">{guide.actions.map((item,index) => index === guide.actions.length - 1 && startLinks[page] ? <a key={item.label} href={startLinks[page]} onClick={closeMuse}>{page === '/artzy-world' ? 'Try a room' : 'Go to builder'}</a> : <button type="button" key={item.label} disabled={isThinking} onClick={() => void ask(item.question)}><span aria-hidden="true">{item.icon}</span>{item.label}</button>)}</div>}
         <div ref={conversationRef} className="muse-conversation" aria-live="polite" aria-busy={isThinking} aria-relevant="additions text">{messages.map((message) => <div className={`muse-message ${message.role}`} key={message.id}>{message.role === "assistant" && <span aria-hidden="true"><MuseMark /></span>}<div><p>{message.text}</p>{message.products?.length ? <div className="muse-product-links">{message.products.map(product => <Link key={product.href} href={product.href} onClick={closeMuse}><strong>{product.name}</strong><span>₹{product.price.toLocaleString("en-IN")} · View piece →</span></Link>)}</div> : null}{message.action && <Link className="muse-message-action" href={message.action.href} onClick={closeMuse}>{message.action.label} <span aria-hidden="true">→</span></Link>}</div></div>)}{isThinking && <div className="muse-message assistant muse-thinking"><span aria-hidden="true"><MuseMark /></span><div><p>Finding the clearest next step…</p></div></div>}</div>
         <footer className="muse-chat-footer">
           <form className="muse-chat-form" onSubmit={submit}><label htmlFor="muse-question">Ask Artzy Muse</label><div><textarea ref={textareaRef} id="muse-question" rows={1} value={question} disabled={isThinking} onFocus={() => setIsExpanded(true)} onChange={(event) => resizeComposer(event.target.value)} onKeyDown={onComposerKeyDown} placeholder={isThinking ? "Artzy Muse is thinking…" : "Type your question…"} autoComplete="off" /><button type="submit" aria-label="Send question" disabled={isThinking || !question.trim()}>→</button></div></form>

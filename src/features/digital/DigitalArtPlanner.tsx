@@ -1,5 +1,5 @@
 "use client";
-
+import { useCreativeStep, revealCreative } from '@/hooks/useCreativeStep';
 import Link from 'next/link';
 import { ChangeEvent, useEffect, useMemo, useState } from 'react';
 import ArtDirectionMark from '@/components/ArtDirectionMark';
@@ -40,6 +40,7 @@ const inr = new Intl.NumberFormat('en-IN');
 export default function DigitalArtPlanner() {
   const { user } = useCustomer();
   const [step, setStep] = useState(0);
+  useCreativeStep('digital-planner', step, '.digital-wizard__controls fieldset');
   const [purposeId, setPurposeId] = useState('');
   const [styleId, setStyleId] = useState<ArtDirectionId | ''>('');
   const [finishId, setFinishId] = useState('');
@@ -69,7 +70,7 @@ export default function DigitalArtPlanner() {
   const dimensions = unit === 'cm' ? `${width} × ${height} cm` : `${width} × ${height} in`;
   const canContinue = [Boolean(purpose), Boolean(style), Boolean(finish && width > 0 && height > 0), true, true][step];
   const references = [roomPhoto?.file, referenceImage?.file].filter(Boolean) as File[];
-  const aiReady = Boolean(purpose && style && finish) && (references.length === 0 || referenceConsent);
+  const aiReady = Boolean(purpose && style) && (references.length === 0 || referenceConsent);
   const estimate = finish?.price ? `₹${inr.format(finish.price[0])}–₹${inr.format(finish.price[1])}` : 'Studio quotation required';
 
   const payload = useMemo(() => ({
@@ -112,15 +113,15 @@ export default function DigitalArtPlanner() {
     } catch { localStorage.removeItem(draftKey); }
   }, []);
 
-  useEffect(() => {
-    if (window.location.hash !== '#digital-planner') return;
-    const align = window.setTimeout(() => {
-      const root = document.documentElement; const previous = root.style.scrollBehavior;
-      root.style.scrollBehavior = 'auto'; document.getElementById('digital-planner')?.scrollIntoView({ block: 'start' });
-      window.requestAnimationFrame(() => { root.style.scrollBehavior = previous; });
-    }, 700);
-    return () => window.clearTimeout(align);
-  }, []);
+
+
+
+
+
+
+
+
+
 
   function chooseStandard(id: string) {
     const selected = standards.find(item => item.id === id)!;
@@ -164,11 +165,11 @@ export default function DigitalArtPlanner() {
 
   return <section className="digital-planner digital-wizard" id="digital-planner" aria-labelledby="digital-planner-title">
     <header className="digital-planner__heading"><div><span>Guided digital art planner</span><h2 id="digital-planner-title">Five clear choices.<br/><em>One useful studio brief.</em></h2></div><p>Plan art for a wall, gift, digital use or commercial space. Nothing here invents catalogue stock or changes a confirmed price.</p></header>
-    <ol className="digital-wizard__steps" aria-label="Digital-art planner progress">{steps.map((name, index) => <li className={index === step ? 'is-current' : index < step ? 'is-done' : ''} key={name}><button type="button" onClick={() => setStep(index)} aria-current={index === step ? 'step' : undefined}><b>{index + 1}</b><span>{name}</span></button></li>)}</ol>
+    <ol className="digital-wizard__steps" aria-label="Digital-art planner progress">{steps.map((name, index) => <li className={index === step ? 'is-current' : index < step ? 'is-done' : ''} key={name}><button type="button" aria-label={name} disabled={index > step} onClick={() => setStep(index)} aria-current={index === step ? 'step' : undefined}><b>{index + 1}</b><span>{name}</span></button></li>)}</ol>
     <div className="digital-wizard__workspace">
       <form className="digital-wizard__controls" onSubmit={event => event.preventDefault()}>
         {step === 0 && <fieldset><legend>What is this artwork for?</legend><p>Choose the closest purpose. “Please guide me” is a complete and valid starting point.</p><div className="digital-purpose-options">{purposes.map(item => <button type="button" aria-pressed={purposeId === item.id} onClick={() => setPurposeId(item.id)} key={item.id}><span><strong>{item.label}</strong><small>{item.note}</small></span></button>)}</div><aside className="digital-caricature-switch"><b>Looking for a portrait from a photograph?</b><span>Caricatures use a separate photo, likeness and consent workflow.</span><Link href="/caricatures/?from=digital-art#caricature-builder">Open the Caricature Studio →</Link></aside></fieldset>}
-        {step === 1 && <fieldset><legend>Choose an art direction</legend><p>These describe visual language. “Inspired” directions do not claim traditional provenance.</p><div className="digital-style-options">{DIGITAL_ART_DIRECTION_IDS.map(id => { const item = ART_DIRECTIONS[id]; return <button type="button" aria-pressed={styleId === id} onClick={() => setStyleId(id)} key={id}><ArtDirectionMark direction={id}/><span><strong>{item.name}</strong><small>{item.shortNote}</small></span></button>; })}</div>{style && <p className="digital-style-context" role="status"><b>{style.name}:</b> {style.visualLanguage}. {style.studioNote}</p>}</fieldset>}
+        {step === 1 && <fieldset><legend>Choose an art direction</legend><p>These describe visual language. “Inspired” directions do not claim traditional provenance.</p><div className="digital-style-options">{DIGITAL_ART_DIRECTION_IDS.map(id => { const item = ART_DIRECTIONS[id]; return <button type="button" aria-pressed={styleId === id} onClick={() => setStyleId(id)} key={id}><ArtDirectionMark direction={id}/><span><strong>{item.name}</strong><small>{item.shortNote}</small></span></button>; })}</div>{style && <p className="digital-style-context" role="status"><b>{style.name}:</b> {style.visualLanguage}. {style.studioNote}</p>}<button type="button" className="creative-action quick-idea" disabled={!aiReady} onClick={() => revealCreative(document.querySelector('.creative-versions'))}>Preview my design with ArtzyAI</button></fieldset>}
         {step === 2 && <fieldset><legend>Select size and finish</legend><p>Ranges are indicative storefront guidance. The studio remains authoritative.</p><h3>Standard or custom size</h3><div className="digital-standard-sizes">{standards.map(item => <button type="button" aria-pressed={standardId === item.id} onClick={() => chooseStandard(item.id)} key={item.id}>{item.label}</button>)}</div><div className="digital-dimensions"><label>Width<input type="number" min="1" max="500" step="0.1" value={width} onChange={e => { setStandardId('custom'); setWidth(Number(e.target.value)); }}/></label><label>Height<input type="number" min="1" max="500" step="0.1" value={height} onChange={e => { setStandardId('custom'); setHeight(Number(e.target.value)); }}/></label><div role="group" aria-label="Measurement unit"><button type="button" aria-pressed={unit === 'cm'} onClick={() => changeUnit('cm')}>cm</button><button type="button" aria-pressed={unit === 'in'} onClick={() => changeUnit('in')}>in</button></div><label>Orientation<select value={orientation} onChange={e => setOrientation(e.target.value)}><option>Portrait</option><option>Landscape</option><option>Square</option><option>Studio recommendation</option></select></label></div><h3>Finish</h3><div className="digital-output-options">{finishes.map(item => <button type="button" aria-pressed={finishId === item.id} onClick={() => setFinishId(item.id)} key={item.id}><span><strong>{item.name}</strong><small>{item.note}</small><em>{item.price ? `Estimated ₹${inr.format(item.price[0])}–₹${inr.format(item.price[1])}` : 'Studio quotation required'}</em></span></button>)}</div><label className="digital-usage">Intended usage<select value={usage} onChange={e => setUsage(e.target.value)}><option>Personal display</option><option>Personal gift</option><option>Business interior display</option><option>Commercial reproduction</option><option>Studio guidance required</option></select></label>{finish && <div className="digital-finish-facts"><p><b>Framing:</b> {finish.framing}</p><p><b>Material/output:</b> {finish.material}</p><p><b>Usage:</b> {finish.usage}</p><p><b>Timing:</b> Production/dispatch is confirmed separately from courier delivery.</p></div>}</fieldset>}
         {step === 3 && <fieldset><legend>Add references and room details</legend><p>Files remain local until you explicitly consent and request an ArtzyAI concept.</p><div className="digital-upload-grid"><UploadCard id="digital-room-photo" title="Room or wall photo" value={roomPhoto} onChange={e => selectUpload(e, 'room')} onRemove={() => removeUpload('room')}/><UploadCard id="digital-reference-image" title="Inspiration or reference image" value={referenceImage} onChange={e => selectUpload(e, 'reference')} onRemove={() => removeUpload('reference')}/></div><div className="digital-reference-fields"><label>Wall width ({unit})<input type="number" min="1" max="1000" step="0.1" value={wallWidth} onChange={e => setWallWidth(e.target.value)}/></label><label>Wall height ({unit})<input type="number" min="1" max="1000" step="0.1" value={wallHeight} onChange={e => setWallHeight(e.target.value)}/></label><label>Existing room colours<select value={roomColours} onChange={e => setRoomColours(e.target.value)}>{colours.map(item => <option key={item}>{item}</option>)}</select></label><label>Required date<input type="date" value={requiredDate} onChange={e => setRequiredDate(e.target.value)}/></label><label className="wide">Customer notes<textarea rows={4} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Room, story, mood, objects, brand requirements or anything the studio should understand…"/></label></div>{references.length > 0 && <label className="digital-reference-consent"><input type="checkbox" checked={referenceConsent} onChange={e => setReferenceConsent(e.target.checked)}/><span>I consent to ArtzyAI processing the selected reference image(s) only when I choose to generate this concept.</span></label>}</fieldset>}
         {step === 4 && <fieldset><legend>Review and send one clear brief</legend><p>Check the creative direction before generating an optional concept or requesting studio confirmation.</p><div className="digital-final-summary"><p><b>Purpose</b>{purpose?.label ?? 'Not selected'}</p><p><b>Direction</b>{style?.name ?? 'Not selected'}</p><p><b>Size</b>{dimensions} · {aspectLabel}</p><p><b>Finish</b>{finish?.name ?? 'Not selected'}</p><p><b>Usage</b>{usage}</p><p><b>Estimate</b>{estimate}</p><p><b>Required date</b>{requiredDate || 'Flexible'}</p><p><b>References</b>{references.length ? `${references.length} selected locally` : 'None selected'}</p></div><div className="digital-final-actions"><button type="button" onClick={submitDraft}>Request studio confirmation</button>{purposeId === 'home' && <button type="button" onClick={openArtzyWorld}>Preview in my room</button>}<button type="button" onClick={() => saveDraft(true)}>Save and resume</button><a href={`https://wa.me/919158680722?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">Discuss on WhatsApp</a><Link href="/shop/?category=digital-prints">Browse available prints</Link></div>{status && <p className="digital-wizard__status" role="status">{status}{reference && <> <Link href="/account">Track in your account →</Link></>}</p>}<small>The studio confirms real products, final price, tax, material availability, proof approval, production and delivery.</small></fieldset>}
@@ -177,7 +178,7 @@ export default function DigitalArtPlanner() {
       <aside className={`digital-wizard__summary ${summaryOpen ? 'is-open' : ''}`} aria-live="polite"><button type="button" className="digital-summary-toggle" onClick={() => setSummaryOpen(!summaryOpen)} aria-expanded={summaryOpen}>Your brief <span>{summaryOpen ? 'Close' : 'Expand'}</span></button><div><h3>{purpose?.label ?? 'Your ArtzyAI concept'}</h3><p>{purpose?.note ?? 'Choose a purpose, art direction and finish to begin.'}</p><section><b>Your choices</b><dl><div><dt>Direction</dt><dd>{style?.name ?? 'Not selected'}</dd></div><div><dt>Finish</dt><dd>{finish?.name ?? 'Not selected'}</dd></div><div><dt>Size</dt><dd>{dimensions}</dd></div><div><dt>Timing</dt><dd>{requiredDate || 'Flexible'}</dd></div></dl></section><section><b>What to prepare</b><p>{references.length ? `${references.length} local reference image(s) selected.` : 'Optional room photo, references, dimensions and required date.'}</p></section><section><b>Estimate</b><strong>{estimate}</strong><small>Studio confirmation required</small></section><section><b>Next action</b><p>{step < 4 ? `Continue to ${steps[step + 1]}.` : 'Generate an optional concept or request studio review.'}</p></section></div></aside>
     </div>
     <div className="digital-mobile-bar"><span><small>Step {step + 1} of 5</small><b>{estimate}</b></span>{step < 4 ? <button type="button" onClick={() => setStep(step + 1)} disabled={!canContinue}>Continue</button> : <button type="button" onClick={submitDraft}>Request review</button>}</div>
-    <AIConceptPreview brief={{ kind: 'digital-art', style: style?.name ?? 'Studio recommendation', palette: roomColours, purpose: `${purpose?.label ?? 'Custom digital artwork'}. ${dimensions}. ${finish?.name ?? 'Studio finish recommendation'}.` }} title={purpose ? `ArtzyAI concept for ${purpose.label.toLowerCase()}` : 'Your ArtzyAI concept'} studioMessage={message} enabled={step === 4 && aiReady} disabledHint="Choose a purpose, art direction and finish to begin." referenceFiles={references} referenceConsent={referenceConsent}/>
+    <AIConceptPreview brief={{ kind: 'digital-art', style: style?.name ?? 'Studio recommendation', palette: roomColours, purpose: `${purpose?.label ?? 'Custom digital artwork'}. ${dimensions}. ${finish?.name ?? 'Studio finish recommendation'}.` }} title={purpose ? `ArtzyAI concept for ${purpose.label.toLowerCase()}` : 'Your ArtzyAI concept'} studioMessage={message} enabled={step >= 1 && aiReady} aspectRatio={aspect > 1.15 ? '3:2' : aspect < .87 ? '4:5' : '1:1'} disabledHint="Choose a purpose and style. If you add images, confirm permission to use them." referenceFiles={references} referenceConsent={referenceConsent}/>
   </section>;
 }
 

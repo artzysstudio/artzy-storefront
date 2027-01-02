@@ -86,6 +86,6 @@ export async function deleteCreativeAsset(assetId: string): Promise<void> {
   await api(`assets/${assetId}`, { method: 'DELETE' });
 }
 
-export async function getCreativeUsage(): Promise<{ caricatureFreeSamplesRemaining: number; generations: number; completed: number }> {
+export async function getCreativeUsage(): Promise<{ caricatureFreeSamplesRemaining: number; guestPreviewsRemaining?: number; generations: number; completed: number }> {
   return api('usage');
 }

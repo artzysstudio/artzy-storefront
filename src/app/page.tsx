@@ -5,14 +5,14 @@ import PremiumHero from '@/components/PremiumHero';
 import StudioSignature from '@/components/StudioSignature';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
-import ArtzyMuse from '@/components/muse/ArtzyMuse';
+import { creativePaths } from '@/lib/creative-guide';
 import Link from 'next/link';
 import HomeDiscovery from '@/components/HomeDiscovery';
 import HomeGiftHamper from '@/components/HomeGiftHamper';
 import CustomerStories from '@/components/CustomerStories';
 import FreshStudioProducts from '@/components/FreshStudioProducts';
 
-const ARTZY_AI_ENABLED = false;
+
 
 export const metadata: Metadata = {
   title: "Handmade Art & Personalised Gifts | Artzy's Studio",
@@ -32,7 +32,13 @@ export default function Home() {
       <Header />
       <main>
         <PremiumHero imageUrl="/images/homepage-handmade-hero.webp" />
-
+        <section className="creative-start container" aria-labelledby="creative-start-title">
+          <header><span>Explore with Artzy Muse</span><h2 id="creative-start-title">What would you like to create?</h2></header>
+          <div>{creativePaths.map(item => <a key={item.href} href={item.href + (item.title === 'Caricatures' ? '?demo=1#caricature-builder' : '')}>
+            <img {...responsive(item.image, '(max-width: 760px) 42vw, 22vw')} alt="" loading="lazy" decoding="async" />
+            <strong>{item.title}</strong><span>{item.note}</span><b>{item.action} →</b>
+          </a>)}</div>
+        </section>
         <section className="section container studio-picks" aria-labelledby="fresh-from-studio">
           <div className="home-section-heading">
             <div>
@@ -68,15 +74,15 @@ export default function Home() {
         <CustomerStories />
         <StudioSignature />
 
-        {ARTZY_AI_ENABLED && <section className="section container home-muse">
-          <ArtzyMuse content={{
-            title: 'Imagine it in your space.',
-            subtitle: 'ArtzyAI',
-            body: 'Upload a room photo and explore how a selected piece could feel on your wall, table or desk.',
-            ctaText: 'Try ArtzyAI',
-            ctaLink: '/shop'
-          }} />
-        </section>}
+
+
+
+
+
+
+
+
+
       </main>
       <Footer />
     </>

@@ -5,6 +5,7 @@ out/
 .vercel/
 .wrangler/
 public/studio-media/
+public/artzy-world/preview/creative/
 src/data/compiled-media.json
 tsconfig.tsbuildinfo
 

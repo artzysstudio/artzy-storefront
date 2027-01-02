@@ -1,0 +1,11 @@
+.room-ideas{margin:16px 0;min-width:0}
+.room-ideas[hidden],.room-generator[hidden]{display:none!important}
+.room-generator{background:#fff8f0;border:1px solid #dcc3b5;padding:14px;border-radius:16px;color:#493931}
+.room-generator summary{cursor:pointer;line-height:1.45;padding:6px 0;color:#923e43;font-weight:bold}
+.room-generator label{display:grid;gap:8px;font-size:14px}
+.room-generator p{margin:10px 0;line-height:1.55}
+.room-generator select{width:100%;min-height:44px;background:white;color:#493931;border:1px solid #d4bfb0;border-radius:12px;padding:8px}
+.room-generator .creative-versions{margin:12px 0;padding:12px}
+.room-generator .artzyai-tool__intro span{font-weight:bold}
+.room-ideas .version-list{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}
+.room-generator .artzyai-tool__intro h3{font:400 1.6rem Georgia,serif}

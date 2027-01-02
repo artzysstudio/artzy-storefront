@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./customer-experience.css";
 import "./store-header.css";
+import "./creative.css";
 import StoreShell from "@/components/StoreShell";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.artzysstudio.in';

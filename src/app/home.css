@@ -78,3 +78,16 @@
   .home-discovery{contain-intrinsic-block-size:auto 1700px}
   .footer,.gift-budgets,.home-stories{contain-intrinsic-block-size:auto 600px}
 }
+
+.creative-start{padding-block:clamp(42px,5vw,72px);max-width:1380px}
+.creative-start header{text-align:center;margin-bottom:24px}
+.creative-start header span{color:#94444b;font-size:.72rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+.creative-start h2{font:400 clamp(2rem,4vw,3.25rem)/1.06 var(--font-serif),serif;letter-spacing:-.035em;margin-top:9px}
+.creative-start>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.6vw,22px)}
+.creative-start a{display:flex;flex-direction:column;align-items:start;gap:6px;text-decoration:none;color:inherit}
+.creative-start img{width:100%;aspect-ratio:1.65;object-fit:cover;border-radius:13px;margin-bottom:7px;background:#f1e6db}
+.creative-start strong{font:400 clamp(1.3rem,2.2vw,2rem)/1.15 var(--font-serif),serif}
+.creative-start a span{font-size:.89rem;line-height:1.42;color:#67544a}
+.creative-start b{margin-top:auto;padding-top:4px;font-size:.83rem;color:#913f47}
+.creative-start a:is(:hover,:focus-visible) b{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.creative-start>div{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}.creative-start img{aspect-ratio:1.22}.creative-start{padding-inline:18px}.creative-start a span{font-size:.81rem}}

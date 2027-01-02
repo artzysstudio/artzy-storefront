@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { worldChoices } from '@/lib/creative-versions';
 import AIConceptPreview from '@/components/AIConceptPreview';
 
 type BuilderKind = 'caricature' | 'gift' | 'business' | 'personalised' | 'contact';
@@ -28,6 +29,20 @@ export default function CreativeConceptBuilder({ kind }: { kind: BuilderKind }) 
   const [mustInclude, setMustInclude] = useState('');
   const [budget, setBudget] = useState('');
   const [requiredDate, setRequiredDate] = useState('');
+  const [roomStyle, setRoomStyle] = useState('');
+  useEffect(() => {
+    if (kind !== 'personalised') return;
+    const params = new URLSearchParams(location.search);
+    if (params.get('source') !== 'artzy-world') return;
+    let direction;
+    try { direction = JSON.parse(sessionStorage.getItem('artzy-world-direction') || 'null'); }
+    catch { /* The room URL works on its own. */ }
+    const choice = worldChoices(params, direction);
+    if (!choice) return;
+    setPurpose(choice.purpose); setStyle(choice.style); setRoomStyle(choice.style);
+    setOutput(choice.output); setStory(choice.story);
+    if (choice.palette !== 'original') setBrandColours(choice.palette);
+  }, [kind]);
   const ready = Boolean(purpose && style && output && (!isBusiness || (audience && setting && quantity > 0)));
   const message = useMemo(() => [
     'Namaste Artzy Studio,',
@@ -47,7 +62,7 @@ export default function CreativeConceptBuilder({ kind }: { kind: BuilderKind }) 
     ] : []),
     `What matters to me: ${story.trim() || "I would appreciate Deepti's recommendation."}`,
     '',
-    'I selected an ArtzyAI concept and will attach it here as a visual reference.',
+
     'Please advise the most suitable material and finish, final price, and delivery timeline.',
   ].join('\n'), [audience, brandColours, budget, isBusiness, mustInclude, organisation, output, purpose, quantity, requiredDate, setting, story, style]);
 
@@ -60,7 +75,7 @@ export default function CreativeConceptBuilder({ kind }: { kind: BuilderKind }) 
     <header><span>Artzy Muse · guided concept</span><h2 id={`${kind}-concept-title`}>{config.title}.<br/><em>Then make it real with the studio.</em></h2><p>{isBusiness ? 'Describe the purpose, people and place—not technical AI instructions. ArtzyAI uses the complete brief to create up to five useful directions before the studio develops the selected idea.' : 'Make three easy choices. Muse creates a clearly labelled inspiration image; Deepti’s studio confirms what can actually be created.'}</p></header>
     <div className="creative-concept-builder__choices">
       <label><b>1 · Purpose</b><select value={purpose} onChange={event => setPurpose(event.target.value)}><option value="">Choose the closest purpose</option>{config.purpose.map(item => <option key={item}>{item}</option>)}</select></label>
-      <label><b>2 · Visual direction</b><select value={style} onChange={event => setStyle(event.target.value)}><option value="">Choose a direction</option>{config.style.map(item => <option key={item}>{item}</option>)}</select></label>
+      <label><b>2 · Visual direction</b><select value={style} onChange={event => setStyle(event.target.value)}><option value="">Choose a direction</option>{roomStyle && !config.style.includes(roomStyle) && <option>{roomStyle}</option>}{config.style.map(item => <option key={item}>{item}</option>)}</select></label>
       <label><b>3 · Intended result</b><select value={output} onChange={event => setOutput(event.target.value)}><option value="">Choose what you want to see</option>{config.output.map(item => <option key={item}>{item}</option>)}</select></label>
       {isBusiness && <>
         <label><b>4 · Who should this connect with?</b><select value={audience} onChange={event => setAudience(event.target.value)}><option value="">Choose the audience</option><option>Employees or team members</option><option>Clients or business partners</option><option>Guests or customers</option><option>Leadership or dignitaries</option><option>Mixed audience</option></select></label>
