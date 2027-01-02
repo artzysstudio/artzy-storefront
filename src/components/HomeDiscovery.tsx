@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { responsive } from '@/lib/responsive';
 import Link from 'next/link';
 
 const paths = [
@@ -17,8 +17,8 @@ export default function HomeDiscovery() {
   return <section id="shop-by-category" className="home-discovery" aria-labelledby="home-discovery-title">
     <header className="home-discovery__heading"><div><span>Explore Artzy’s Studio</span><h2 id="home-discovery-title">Shop by category</h2></div><p>Choose a finished piece or work with our artists on something personal.</p></header>
     <div className="home-discovery__grid">
-      {paths.map((path) => <Link className={`home-path${path.featured ? ' home-path--featured' : ''}`} href={path.href} key={path.title}>
-        <div className="home-path__image"><Image src={path.image} alt="" fill sizes={path.featured ? '(max-width: 720px) 88vw, 44vw' : '(max-width: 720px) 72vw, 24vw'} /></div>
+      {paths.map((path) => <Link prefetch={false} className={`home-path${path.featured ? ' home-path--featured' : ''}`} href={path.href} key={path.title}>
+        <div className="home-path__image"><img {...responsive(path.image, path.featured ? '(max-width: 700px) 100vw, 50vw' : '(max-width: 1000px) 50vw, 25vw')} alt="" loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} /></div>
         <div className="home-path__copy"><small>{path.label}</small><h3>{path.title}</h3><p>{path.copy}</p><span>Explore <b aria-hidden="true">→</b></span></div>
       </Link>)}
       <aside className="home-discovery__guide" aria-labelledby="home-discovery-guide-title">
@@ -27,8 +27,8 @@ export default function HomeDiscovery() {
         <h3 id="home-discovery-guide-title">Tell us the feeling.<br />We&apos;ll find the Artzy path.</h3>
         <p>Share who it is for, what you would like to create and your budget. We&apos;ll guide you to the clearest place to begin.</p>
         <div>
-          <Link href="/gifts/#gift-finder">Find a thoughtful gift <span aria-hidden="true">→</span></Link>
-          <Link href="/contact/">Ask the studio <span aria-hidden="true">→</span></Link>
+          <Link prefetch={false} href="/gifts/#gift-finder">Find a thoughtful gift <span aria-hidden="true">→</span></Link>
+          <Link prefetch={false} href="/contact/">Ask the studio <span aria-hidden="true">→</span></Link>
         </div>
       </aside>
     </div>

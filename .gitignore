@@ -4,6 +4,8 @@ out/
 .chrome-world/
 .vercel/
 .wrangler/
+public/studio-media/
+src/data/compiled-media.json
 tsconfig.tsbuildinfo
 
 # Local release archives

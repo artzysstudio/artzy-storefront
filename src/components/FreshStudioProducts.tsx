@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import ProductCard from '@/components/ProductCard';
-import { isStorefrontInventoryProduct, normalizeStorefrontProduct, type Product } from '@/lib/api';
+import { useLiveCatalogue } from '@/hooks/useLiveCatalogue';
+import type { Product } from '@/lib/api';
 
 const priorities = [
   'Bamboo Pen Stand',
@@ -11,8 +12,7 @@ const priorities = [
   'Pink Mughal Frame',
 ];
 
-function chooseFreshProducts(records: Product[]): Product[] {
-  const available = records.map(normalizeStorefrontProduct).filter(isStorefrontInventoryProduct);
+function chooseFreshProducts(available: Product[]): Product[] {
   const chosen: Product[] = [];
 
   for (const name of priorities) {
@@ -28,45 +28,13 @@ function chooseFreshProducts(records: Product[]): Product[] {
 }
 
 export default function FreshStudioProducts() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { products: catalogue, status } = useLiveCatalogue([]);
+  const products = useMemo(() => chooseFreshProducts(catalogue), [catalogue]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const load = async () => {
-      try {
-        const response = await fetch(`/api/storefront/products?ts=${Date.now()}`, {
-          cache: 'no-store',
-          headers: { Accept: 'application/json' },
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error(`Product sync failed with ${response.status}`);
-        const payload = await response.json();
-        const records = Array.isArray(payload)
-          ? payload
-          : Array.isArray(payload?.data)
-            ? payload.data
-            : Array.isArray(payload?.products)
-              ? payload.products
-              : [];
-        setProducts(chooseFreshProducts(records));
-      } catch (error) {
-        if (!(error instanceof DOMException && error.name === 'AbortError')) {
-          console.warn('Live homepage catalogue refresh is unavailable.', error);
-          setProducts([]);
-        }
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    };
-
-    void load();
-    return () => controller.abort();
-  }, []);
-
-  if (loading) {
-    return <div className="home-products-unavailable" role="status">Loading live studio catalogue…</div>;
+  if (status === 'loading') {
+    return <div className="product-grid fresh-loading" role="status" aria-label="Loading live studio catalogue">
+      {[1, 2, 3, 4].map(key => <div key={key} aria-hidden="true"><div className="product-image-wrapper" /></div>)}
+    </div>;
   }
 
   if (products.length === 0) {

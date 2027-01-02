@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import { responsive } from '@/lib/responsive';
 import { priceRange } from '@/lib/pricing';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { useCart } from '@/context/CartContext';
@@ -14,6 +15,7 @@ import { productPath, storefrontCategoryLabel } from '@/lib/product-routing';
 export default function ProductCard({ product, className, onView, budget }: { product: Product, budget?: number | null, className?: string, onView?: () => void }) {
   const { addToCart, items } = useCart();
   const [added, setAdded] = useState(false);
+  const [useOriginal, setUseOriginal] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const { trackAddToCart } = useAnalytics();
   const range = priceRange(product);
@@ -39,17 +41,18 @@ export default function ProductCard({ product, className, onView, budget }: { pr
     window.setTimeout(() => setAdded(false), 1800);
   };
 
+  const cover = product.images[0];
+  const photo = useOriginal ? { src: cover } : responsive(cover, '(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 340px');
   const productImage = (
     <>
-      {!imageFailed && product.images[0] ? <Image
-          src={product.images[0]}
+      {!imageFailed && cover ? <img
+          {...photo}
           alt={product.name}
-          fill
-          sizes="(max-width: 560px) 50vw, (max-width: 1024px) 33vw, 300px"
           className="product-image"
-          style={{ objectFit: 'cover' }}
-          unoptimized
-          onError={() => setImageFailed(true)}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+          loading="lazy"
+          decoding="async"
+          onError={() => photo.src !== cover ? setUseOriginal(true) : setImageFailed(true)}
         /> : <span className="product-image-fallback" role="img" aria-label={`${product.name} image temporarily unavailable`}>
           <Image src="/images/artzy-studio-logo.png" alt="" width={88} height={88} unoptimized />
           <small>Studio image coming soon</small>
@@ -65,7 +68,7 @@ export default function ProductCard({ product, className, onView, budget }: { pr
           {productImage}
         </button>
       ) : (
-        <Link href={path} className="product-image-wrapper" aria-label={`View ${product.name}`}>
+        <Link prefetch={false} href={path} className="product-image-wrapper" aria-label={`View ${product.name}`}>
           {productImage}
         </Link>
       )}
@@ -74,13 +77,13 @@ export default function ProductCard({ product, className, onView, budget }: { pr
         <span className="product-category">{storefrontCategoryLabel(product.category, product.name)}</span>
         {onView ? <button type="button" className="product-name-link product-name-trigger" onClick={onView}>
           <h3 className="product-name"><RichProductName name={product.name} /></h3>
-        </button> : <Link href={path} className="product-name-link"><h3 className="product-name"><RichProductName name={product.name} /></h3></Link>}
+        </button> : <Link prefetch={false} href={path} className="product-name-link"><h3 className="product-name"><RichProductName name={product.name} /></h3></Link>}
         <span className="product-price">{range.label}</span>
       </div>
 
       <div className="product-card-actions">
         {chooseOptions ? (
-          <Link className="quick-add-button choose-options" href={path}>Choose options</Link>
+          <Link prefetch={false} className="quick-add-button choose-options" href={path}>Choose options</Link>
         ) : <button
           className={`quick-add-button${added ? ' added' : ''}`}
           disabled={product.isSoldOut || stockReached}
@@ -100,9 +103,6 @@ export default function ProductCard({ product, className, onView, budget }: { pr
           <small className="product-card-stock">{stockQuantity === 1 ? 'One available' : `${stockQuantity} available`}</small>
         )}
       </div>
-      <style jsx>{`
-        .product-card-stock{display:block;grid-column:1/-1;padding:7px 6px 0;color:#75665e;font-size:.65rem;line-height:1.3;text-align:center}
-      `}</style>
     </article>
   );
 }

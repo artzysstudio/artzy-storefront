@@ -306,6 +306,5 @@ export default function ArtzyMuseFloater() {
         </footer>
       </aside>
     </div>
-    <style jsx global>{`.muse-flower-petals ellipse{fill:none;stroke:currentColor;stroke-width:2.15}.muse-flower-centre{fill:#a64e52;stroke:currentColor;stroke-width:2}.muse-flower-dot{fill:#f3cf92;stroke:none}`}</style>
   </>;
 }

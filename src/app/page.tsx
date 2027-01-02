@@ -1,3 +1,5 @@
+import './home.css';
+import { responsive } from '@/lib/responsive';
 import type { Metadata } from 'next';
 import PremiumHero from '@/components/PremiumHero';
 import StudioSignature from '@/components/StudioSignature';
@@ -24,7 +26,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function Home() {
+export default function Home() {
   return (
     <>
       <Header />
@@ -37,7 +39,7 @@ export default async function Home() {
               <h2 id="fresh-from-studio">Fresh from the studio</h2>
               <p className="home-section-source">Hand-painted pieces ready to order</p>
             </div>
-            <Link href="/shop">Shop all →</Link>
+            <Link prefetch={false} href="/shop">Shop all →</Link>
           </div>
           <FreshStudioProducts />
         </section>
@@ -45,20 +47,20 @@ export default async function Home() {
         <nav className="gift-budgets container" aria-label="Shop gifts by budget">
           <h2>Gifts by budget</h2>
           <div>
-            {[499, 999, 1499].map(limit => <Link key={limit} href={'/shop/?maxPrice=' + limit + '#shop-products'}>Up to ₹{limit.toLocaleString('en-IN')}</Link>)}
-            <Link href="/gifts/#gift-finder">Build a gift</Link>
-            <Link href="/personalised/">Custom gifts</Link>
+            {[499, 999, 1499].map(limit => <Link prefetch={false} key={limit} href={'/shop/?maxPrice=' + limit + '#shop-products'}>Up to ₹{limit.toLocaleString('en-IN')}</Link>)}
+            <Link prefetch={false} href="/gifts/#gift-finder">Build a gift</Link>
+            <Link prefetch={false} href="/personalised/">Custom gifts</Link>
           </div>
         </nav>
         <HomeDiscovery />
 
         <section className="home-artist" aria-labelledby="meet-deepti-home">
-          <img src="/images/deepti_portrait.jpg" alt="Artist Deepti J. Shah" loading="lazy" />
+          <img {...responsive('/images/deepti_portrait.jpg', '(max-width: 760px) 90vw, 40vw')} alt="Artist Deepti J. Shah" loading="lazy" />
           <div>
             <span>Meet the artist</span>
             <h2 id="meet-deepti-home">Creativity that communicates beyond words.</h2>
             <p>Deepti J. Shah leads a deaf artist team in Kothrud, Pune. From the first sketch to the final brushstroke, they turn everyday objects into personal gifts.</p>
-            <Link href="/about/">Meet Deepti and the studio <span aria-hidden="true">→</span></Link>
+            <Link prefetch={false} href="/about/">Meet Deepti and the studio <span aria-hidden="true">→</span></Link>
           </div>
         </section>
 

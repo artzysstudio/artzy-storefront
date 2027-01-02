@@ -21,13 +21,13 @@ export default function Footer() {
           <div className="footer-col">
             <h2>Explore Artzy</h2>
             <ul className="footer-links">
-              <li><Link href="/shop">Shop</Link></li>
-              <li><Link href="/gifts">Gifts</Link></li>
-              <li><Link href="/original-art">Original Art</Link></li>
-              <li><Link href="/personalised">Customise</Link></li>
-              <li><Link href="/artzy-world">Artzy World</Link></li>
-              <li><Link href="/about">Our Story</Link></li>
-              <li><Link href="/for-business">For Business</Link></li>
+              <li><Link prefetch={false} href="/shop">Shop</Link></li>
+              <li><Link prefetch={false} href="/gifts">Gifts</Link></li>
+              <li><Link prefetch={false} href="/original-art">Original Art</Link></li>
+              <li><Link prefetch={false} href="/personalised">Customise</Link></li>
+              <li><Link prefetch={false} href="/artzy-world">Artzy World</Link></li>
+              <li><Link prefetch={false} href="/about">Our Story</Link></li>
+              <li><Link prefetch={false} href="/for-business">For Business</Link></li>
             </ul>
           </div>
           <div className="footer-col footer-location">
@@ -57,21 +57,21 @@ export default function Footer() {
               <li><a href="mailto:artzysstudio@gmail.com">artzysstudio@gmail.com</a></li>
               <li><a href="tel:+919158680722">+91 91586 80722</a></li>
               <li><a href={WHATSAPP_URL} target="_blank" rel="noreferrer">Chat on WhatsApp</a></li>
-              <li><Link href="/contact">Contact & Store Details</Link></li>
+              <li><Link prefetch={false} href="/contact">Contact & Store Details</Link></li>
             </ul>
           </div>
         </div>
         <section className="footer-customer-info" aria-labelledby="footer-customer-info-title">
           <h2 id="footer-customer-info-title">Customer care &amp; policies</h2>
           <nav className="footer-policy-links" aria-label="Customer care and legal information">
-            <Link href="/contact">Visit &amp; contact <span aria-hidden="true">→</span></Link>
-            <Link href="/shipping-policy">Shipping &amp; delivery <span aria-hidden="true">→</span></Link>
-            <Link href="/returns-policy">Returns, damage &amp; refunds <span aria-hidden="true">→</span></Link>
-            <Link href="/cancellation-policy">Cancellation policy <span aria-hidden="true">→</span></Link>
-            <Link href="/customised-product-policy">Custom-made order policy <span aria-hidden="true">→</span></Link>
-            <Link href="/privacy-policy">Privacy policy <span aria-hidden="true">→</span></Link>
-            <Link href="/terms-and-conditions">Terms &amp; conditions <span aria-hidden="true">→</span></Link>
-            <Link href="/ai-concept-disclosure">AI concept policy <span aria-hidden="true">→</span></Link>
+            <Link prefetch={false} href="/contact">Visit &amp; contact <span aria-hidden="true">→</span></Link>
+            <Link prefetch={false} href="/shipping-policy">Shipping &amp; delivery <span aria-hidden="true">→</span></Link>
+            <Link prefetch={false} href="/returns-policy">Returns, damage &amp; refunds <span aria-hidden="true">→</span></Link>
+            <Link prefetch={false} href="/cancellation-policy">Cancellation policy <span aria-hidden="true">→</span></Link>
+            <Link prefetch={false} href="/customised-product-policy">Custom-made order policy <span aria-hidden="true">→</span></Link>
+            <Link prefetch={false} href="/privacy-policy">Privacy policy <span aria-hidden="true">→</span></Link>
+            <Link prefetch={false} href="/terms-and-conditions">Terms &amp; conditions <span aria-hidden="true">→</span></Link>
+            <Link prefetch={false} href="/ai-concept-disclosure">AI concept policy <span aria-hidden="true">→</span></Link>
           </nav>
         </section>
         <div className="footer-bottom">

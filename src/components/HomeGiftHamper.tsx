@@ -34,7 +34,7 @@ function HamperCard({ hamper, featured = false }: { hamper: GiftHamper; featured
       <strong>{hamper.name}</strong>
       {hamper.personalisation && <span>{hamper.personalisation}</span>}
       {price > 0 && <b>From ₹{price.toLocaleString('en-IN')}</b>}
-      <Link href="/gifts/#gift-finder">Create a hamper like this <i aria-hidden="true">→</i></Link>
+      <Link prefetch={false} href="/gifts/#gift-finder">Create a hamper like this <i aria-hidden="true">→</i></Link>
     </span>
   </article>;
 }
@@ -77,7 +77,7 @@ export default function HomeGiftHamper() {
         <span><b>02</b> Tell us who it is for</span>
         <span><b>03</b> Personalise the wrap and message</span>
       </div>
-      <div className="home-hamper__actions"><Link href="/gifts/#gift-finder">Help me build a hamper</Link><Link href="/gifts/">Explore all gifting</Link></div>
+      <div className="home-hamper__actions"><Link prefetch={false} href="/gifts/#gift-finder">Help me build a hamper</Link><Link prefetch={false} href="/gifts/">Explore all gifting</Link></div>
       <small className="home-hamper__note">Published studio hamper designs · Final contents, availability and presentation are confirmed before ordering.</small>
     </div>
 
@@ -87,7 +87,7 @@ export default function HomeGiftHamper() {
         {hampers.map((hamper, index) => <HamperCard key={hamper.id} hamper={hamper} featured={index === 0} />)}
         <div className="home-gift-gallery__seal"><b>✿</b><span>Designed and finished by Artzy&apos;s Studio</span></div>
       </>}
-      {!loading && hampers.length === 0 && <div className="home-gift-unavailable" role="status"><b>Our hamper collection is being refreshed.</b><span>The Gift Finder is ready to shape a thoughtful hamper around the person, moment and budget.</span><Link href="/gifts/#gift-finder">Start with the recipient →</Link></div>}
+      {!loading && hampers.length === 0 && <div className="home-gift-unavailable" role="status"><b>Our hamper collection is being refreshed.</b><span>The Gift Finder is ready to shape a thoughtful hamper around the person, moment and budget.</span><Link prefetch={false} href="/gifts/#gift-finder">Start with the recipient →</Link></div>}
     </div>
   </section>;
 }
